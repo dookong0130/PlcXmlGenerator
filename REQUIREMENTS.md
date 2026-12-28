@@ -174,7 +174,7 @@ OPC Tag가 `-`여도 생성 대상에 포함한다.
 | Area | Alarm |
 | ItemGroup Name | ALARM_BLOCK_ITEMGROUP |
 | Item Name | ALM_000_ + 6자리 순번 |
-| 생성 개수 | Length × 16 |
+| 생성 개수 | Length가 16 미만이면 그대로, 16 이상이면 16의 배수로 내림 |
 | Offset | (순번-1) / 16의 정수 몫 : (순번-1) % 16 |
 | Points | 1:1 |
 | Representation | BIT |
@@ -184,7 +184,7 @@ OPC Tag가 `-`여도 생성 대상에 포함한다.
 
 순번은 1부터 시작한다.
 
-Length가 500이면 8,000개의 Item을 생성한다.
+Length가 10이면 10개, 500이면 496개의 Item을 생성한다. Block Points는 Length를 유지한다.
 
 ```xml
 <ItemGroup Name="ALARM_BLOCK_ITEMGROUP">
@@ -192,7 +192,7 @@ Length가 500이면 8,000개의 Item을 생성한다.
     <Item Name="ALM_000_000002" Offset="0:1" Points="1:1" Representation="BIT" Multiplier="1.0" Trigger="C" Value=""/>
     <Item Name="ALM_000_000016" Offset="0:15" Points="1:1" Representation="BIT" Multiplier="1.0" Trigger="C" Value=""/>
     <Item Name="ALM_000_000017" Offset="1:0" Points="1:1" Representation="BIT" Multiplier="1.0" Trigger="C" Value=""/>
-    <Item Name="ALM_000_008000" Offset="499:15" Points="1:1" Representation="BIT" Multiplier="1.0" Trigger="C" Value=""/>
+    <Item Name="ALM_000_000496" Offset="30:15" Points="1:1" Representation="BIT" Multiplier="1.0" Trigger="C" Value=""/>
 </ItemGroup>
 ```
 
@@ -288,7 +288,7 @@ Alarm과 RMS의 Item 이름 중간에 있는 `000`은 현재 고정값으로 사
 - WinForms Designer 정상 로딩
 - 전체 솔루션 빌드 성공
 - 샘플 엑셀 데이터를 이용한 XML 생성 테스트
-- Alarm 8,000개 생성 검증
+- Alarm Length 10과 500에서 각각 10개와 496개 생성 검증
 - RMS 600개 생성 검증
 - PIO Offset 및 Index 변환 검증
 - XML 문법 및 구조 검증

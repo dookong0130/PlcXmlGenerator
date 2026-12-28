@@ -54,16 +54,20 @@ namespace PlcXmlGenerator
         }
     }
 
-    /// <summary>알람 워드를 비트별로 전개한다.</summary>
+    /// <summary>알람 항목을 16비트 단위로 생성한다.</summary>
     internal static class AlarmBuilder
     {
-        /// <summary>length 워드의 비트를 group에 순서대로 추가한다.</summary>
+        private const int BitsPerWord = 16;
+
+        /// <summary>엑셀 length를 기준으로 알람 비트를 group에 순서대로 추가한다.</summary>
         public static void Add(XElement group, int length)
         {
-            for (int i = 0; i < length * 16; i++)
+            // 한 워드 미만은 그대로 생성하고 나머지는 완전한 워드 단위로 내린다.
+            int count = length < BitsPerWord ? length : length - length % BitsPerWord;
+            for (int i = 0; i < count; i++)
             {
                 group.Add(BlockBuilder.Item("ALM_" + XmlGenerator.Code + "_" + (i + 1).ToString("D6"),
-                    i / 16 + ":" + i % 16, "1:1", "BIT", "C", true));
+                    i / BitsPerWord + ":" + i % BitsPerWord, "1:1", "BIT", "C", true));
             }
         }
     }

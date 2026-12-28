@@ -50,7 +50,7 @@ namespace PlcXmlGenerator
                         errors.Add(row.Error("미정의 LIST Area " + row.Area));
                     }
                     row.Group = row.Area + "_BLOCK_ITEMGROUP";
-                    if (row.Length > (row.Area == "ALARM" ? 62499 : 999999))
+                    if (row.Length > 999999)
                     {
                         errors.Add(row.Error("LIST 순번이 6자리를 초과합니다."));
                     }

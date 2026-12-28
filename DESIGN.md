@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 일반 | 행당 1 | START 14000 → 014000, NETWORK_STATE → Trigger I |
 | PIO | 행당 1 | 최소 주소 다음 워드의 F → 1:15, 비연속 주소도 전체 범위에 포함 |
-| Alarm | Length × 16 | 500워드의 마지막 이름 ALM_000_008000, Offset 499:15 |
+| Alarm | 16 미만은 Length, 그 외는 16의 배수로 내림 | Length 500이면 496개, 마지막 이름 ALM_000_000496, Offset 30:15 |
 | RMS | Length | 600워드의 마지막 이름 PLC_RCP_000_000600, Offset 599 |
 
 ## 구현 구조
@@ -35,3 +35,7 @@
 PIO는 실제 입력 행의 비트만 비교하며 그룹 내 빈 워드는 점유하지 않는다. 제외 후 남은 PIO 행으로 범위와 Offset을 다시 계산한다. LIST는 전체 Word 범위를 점유한다. XmlGenerator.Warnings는 중복 내역 표에 연결하고 시트 변경 시 해제한다. 입력 형식 오류, PIO 영역 혼합과 남은 Block 및 ItemGroup 이름 충돌은 저장을 차단한다.
 
 Validator는 필수값 검사 전에 E열에서 RESERVED(대소문자 무시) 또는 리저브드가 포함된 행을 건너뛴다. 원본 DataTable은 유지하며 예약 행은 주소 점유, PIO 범위 계산 및 LIST 전개에 참여하지 않는다.
+
+## Alarm 항목 수 변경
+
+불필요한 XML 항목을 줄이기 위해 기존 Length × 16 전개를 중단했다. AlarmBuilder에서만 항목 수를 조정하므로 Block Points와 주소 중복 검사 범위는 변하지 않는다. 6자리 순번 제한은 RMS와 동일하게 Length 999999까지 허용한다.
