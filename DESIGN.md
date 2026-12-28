@@ -39,3 +39,7 @@ Validator는 필수값 검사 전에 E열에서 RESERVED(대소문자 무시) �
 ## Alarm 항목 수 변경
 
 불필요한 XML 항목을 줄이기 위해 기존 Length × 16 전개를 중단했다. AlarmBuilder에서만 항목 수를 조정하므로 Block Points와 주소 중복 검사 범위는 변하지 않는다. 6자리 순번 제한은 RMS와 동일하게 Length 999999까지 허용한다.
+
+## CSV 입력 추가
+
+Workbook에서 확장자가 .csv이면 ExcelDataReader의 CSV 판독기를 사용한다. 쉼표로 구분하며 UTF-8 해석에 실패하면 CP949로 읽는다. 파일명으로 단일 DataTable을 구성하고 헤더 탐색, 열 매핑, 검증, 중복 제외와 XML 생성은 엑셀과 공유한다. 기존 엑셀 판독기와 배포 DLL은 유지한다.

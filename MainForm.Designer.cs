@@ -61,7 +61,7 @@
             this.bar.Controls.Add(this.openButton);
             this.openButton.Location = new System.Drawing.Point(16, 10);
             this.openButton.Size = new System.Drawing.Size(125, 36);
-            this.openButton.Text = "엑셀 열기";
+            this.openButton.Text = "파일 열기";
             this.openButton.Click += new System.EventHandler(this.OpenClick);
             this.bar.Controls.Add(this.sheets);
             this.sheets.Location = new System.Drawing.Point(153, 15);
@@ -86,10 +86,10 @@
             this.fileLabel.Size = new System.Drawing.Size(1070, 25);
             this.fileLabel.Anchor = System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
             this.fileLabel.AutoEllipsis = true;
-            this.fileLabel.Text = "PLC Address Map 파일을 선택하세요.  (.xls, .xlsx)";
+            this.fileLabel.Text = "PLC Address Map 파일을 선택하세요.  (.xls, .xlsx, .csv)";
             this.tabs.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tabs.Controls.Add(this.sourcePage);
-            this.sourcePage.Text = "엑셀 데이터";
+            this.sourcePage.Text = "원본 데이터";
             this.sourcePage.Controls.Add(this.grid);
             this.grid.Dock = System.Windows.Forms.DockStyle.Fill;
             this.grid.ReadOnly = true;

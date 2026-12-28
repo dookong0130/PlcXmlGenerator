@@ -21,14 +21,14 @@ namespace PlcXmlGenerator
         /// <summary>sender는 열기 버튼, e는 클릭 정보이다. 파일을 읽고 첫 시트를 선택한다.</summary>
         private async void OpenClick(object sender, EventArgs e)
         {
-            using (var dialog = new OpenFileDialog { Filter = "Excel (*.xls, *.xlsx)|*.xls;*.xlsx" })
+            using (var dialog = new OpenFileDialog { Filter = "주소표 (*.xls, *.xlsx, *.csv)|*.xls;*.xlsx;*.csv|Excel (*.xls, *.xlsx)|*.xls;*.xlsx|CSV (*.csv)|*.csv" })
             {
                 if (dialog.ShowDialog(this) != DialogResult.OK)
                 {
                     return;
                 }
                 string path = dialog.FileName;
-                await RunAsync("엑셀 읽는 중", async () =>
+                await RunAsync("파일 읽는 중", async () =>
                 {
                     var loaded = await Task.Run(() => Workbook.Read(path));
                     if (loaded.Count == 0)

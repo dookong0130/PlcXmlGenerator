@@ -5,6 +5,7 @@ using System.Data;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text;
 
 namespace PlcXmlGenerator
 {
@@ -17,16 +18,35 @@ namespace PlcXmlGenerator
             "F 영역", "G START", "H END", "I Length", "J Type", "K Index", "L OPC Tag", "M Type"
         };
 
-        /// <summary>path의 모든 시트를 읽고 원본 파일 잠금을 해제한다.</summary>
+        /// <summary>파일 스트림에 맞는 Excel 또는 CSV 판독기를 반환한다.</summary>
+        /// <param name="stream">열린 원본 파일 스트림</param>
+        /// <param name="isCsv">CSV 형식으로 읽을지 여부</param>
+        private static IExcelDataReader CreateReader(Stream stream, bool isCsv)
+        {
+            if (!isCsv)
+            {
+                return ExcelReaderFactory.CreateReader(stream);
+            }
+
+            // UTF-8로 해석되지 않는 한국어 Excel CSV는 Windows 한글 코드 페이지로 읽는다.
+            return ExcelReaderFactory.CreateCsvReader(stream, new ExcelReaderConfiguration
+            {
+                FallbackEncoding = Encoding.GetEncoding(949),
+                AutodetectSeparators = new[] { ',' }
+            });
+        }
+
+        /// <summary>path에서 엑셀의 모든 시트 또는 CSV 한 개를 읽고 파일 잠금을 해제한다.</summary>
         public static List<DataTable> Read(string path)
         {
+            bool isCsv = string.Equals(Path.GetExtension(path), ".csv", StringComparison.OrdinalIgnoreCase);
             var sheets = new List<DataTable>();
             using (var stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
-            using (var reader = ExcelReaderFactory.CreateReader(stream))
+            using (var reader = CreateReader(stream, isCsv))
             {
                 do
                 {
-                    var table = new DataTable(reader.Name);
+                    var table = new DataTable(isCsv ? Path.GetFileName(path) : reader.Name);
                     foreach (string name in Columns)
                     {
                         table.Columns.Add(name);
@@ -58,7 +78,7 @@ namespace PlcXmlGenerator
 
                     if (!found)
                     {
-                        table.TableName = reader.Name + " (헤더 없음)";
+                        table.TableName += " (헤더 없음)";
                     }
                     sheets.Add(table);
                 }
