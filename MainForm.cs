@@ -61,7 +61,7 @@ namespace PlcXmlGenerator
             generateButton.Enabled = table.Rows.Count > 0;
             tabs.SelectedTab = sourcePage;
             status.Text = generateButton.Enabled ? "  데이터 " + table.Rows.Count + "행"
-                : "  E열 태그와 G열 START 헤더 또는 데이터가 없습니다.";
+                : "  E열 태그와 H열 START(기존 양식 G열) 헤더 또는 데이터가 없습니다.";
         }
 
         /// <summary>기존 미리보기와 저장 대상을 함께 초기화한다.</summary>

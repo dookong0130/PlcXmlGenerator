@@ -34,30 +34,31 @@
 
 | 열 | 컬럼명 | 예시 |
 |---|---|---|
-| A | 데이터수집유형 | POLLING |
+| A | 데이터 수집유형 | POLLING |
 | B | 대상설비종류 | |
 | C | 방향 | |
 | D | Area | Alarm, RMS |
 | E | 태그 | NETWORK_STATE |
-| F | 영역 | D |
-| G | START | 14000 |
-| H | END | 14000 |
-| I | Length | 1 |
-| J | Type | Word, Bit |
-| K | Index | -, 0~F |
-| L | OPC Tag | NETWORK_STATE |
-| M | Type | DEC, BOOL, ASCII |
+| F | SV_PV | |
+| G | 영역 | D |
+| H | START | 14000 |
+| I | END | 14000 |
+| J | Length | 1 |
+| K | Type | Word, Bit |
+| L | Index | -, 0~F |
+| M | OPC Tag | NETWORK_STATE |
+| N | Type | DEC, BOOL, ASCII |
 
-J열과 M열은 컬럼명이 동일하므로 열 위치를 기준으로 구분한다.
+F열 SV_PV는 표시용이며 값은 선택이다. K열과 N열은 컬럼명이 동일하므로 열 위치를 기준으로 구분한다.
 
 ## 4. 일반 Block 생성 규칙
 
 | XML 속성 | 생성 규칙 |
 |---|---|
 | Name | 태그명 + `_BLOCK` |
-| DeviceCode | F열 영역 |
-| HeadDevice | G열 START를 앞에 0을 채워 6자리로 변환 |
-| Points | I열 Length |
+| DeviceCode | G열 영역 |
+| HeadDevice | H열 START를 앞에 0을 채워 6자리로 변환 |
+| Points | J열 Length |
 
 ## 5. 일반 Item 생성 규칙
 
@@ -65,8 +66,8 @@ J열과 M열은 컬럼명이 동일하므로 열 위치를 기준으로 구분�
 |---|---|
 | Name | E열 태그 |
 | Offset | 0 |
-| Points | I열 Length |
-| Representation | M열 Type 변환 |
+| Points | J열 Length |
+| Representation | N열 Type 변환 |
 | Trigger | 태그명 기준 결정 |
 | Value | 빈 문자열 |
 
@@ -299,7 +300,7 @@ Alarm과 RMS의 Item 이름 중간에 있는 `000`은 현재 고정값으로 사
 
 ## 12. 최초 요청 이후 확정 사항 (앞 절보다 우선)
 
-.xls 및 .xlsx를 지원한다. 일반 Bit는 Offset="0:Index"로 변환하며 Index는 16진수에서 10진수로 변환한다. E~J와 M은 필수, K는 Bit 또는 PIO에서 필수이다. A~D와 L은 선택이다. PIO의 F열 영역 혼합 및 그룹 중복은 오류로 처리한다. 이름 비교는 대소문자를 무시하고 빈 행은 건너뛴다. 최상위 루트는 추후 확인 전까지 임시 이름을 사용한다.
+.xls 및 .xlsx를 지원한다. 일반 Bit는 Offset="0:Index"로 변환하며 Index는 16진수에서 10진수로 변환한다. E, G~K와 N은 필수, L은 Bit 또는 PIO에서 필수이다. A~D, F와 M은 선택이다. PIO의 G열 영역 혼합 및 그룹 중복은 오류로 처리한다. 이름 비교는 대소문자를 무시하고 빈 행은 건너뛴다. 최상위 루트는 추후 확인 전까지 임시 이름을 사용한다.
 
 ## 13. 중복 처리 변경 (기존 중복 태그 오류 처리보다 우선)
 
@@ -311,4 +312,6 @@ E열 태그명에 RESERVED(대소문자 무시) 또는 리저브드가 포함된
 
 ## 15. CSV 지원
 
-기존 엑셀 입력에 쉼표 구분 CSV를 추가한다. 동일한 A~M열 양식에 기존 변환 및 검증 규칙을 적용한다.
+기존 엑셀 입력에 쉼표 구분 CSV를 추가한다. 동일한 A~N열 양식에 기존 변환 및 검증 규칙을 적용한다.
+
+엑셀과 CSV 모두 기존 13열 양식도 지원한다. 이 경우 F열 SV_PV가 없으며 영역부터 마지막 Type까지 한 열씩 앞에 위치한다.

@@ -9,14 +9,33 @@ using System.Text;
 
 namespace PlcXmlGenerator
 {
-    /// <summary>시트별 원본 행과 A~M열을 보관한다.</summary>
+    /// <summary>시트별 원본 행과 양식별 열을 보관한다.</summary>
     internal sealed class Workbook
     {
         private static readonly string[] Columns =
         {
-            "행", "A 수집유형", "B 대상설비종류", "C 방향", "D Area", "E 태그",
-            "F 영역", "G START", "H END", "I Length", "J Type", "K Index", "L OPC Tag", "M Type"
+            "행", "A 데이터 수집유형", "B 대상설비종류", "C 방향", "D Area", "E 태그",
+            "F SV_PV", "G 영역", "H START", "I END", "J Length", "K Type", "L Index", "M OPC Tag", "N Type"
         };
+
+        /// <summary>table에 원본 열 번호를 유지하며 hasSvPv에 맞는 열을 구성한다.</summary>
+        private static void AddColumns(DataTable table, bool hasSvPv)
+        {
+            for (int i = 0; i < Columns.Length; i++)
+            {
+                if (!hasSvPv && i == 6)
+                {
+                    continue;
+                }
+                string name = Columns[i];
+                if (!hasSvPv && i > 6)
+                {
+                    // 기존 양식은 SV_PV가 없어 영역부터 한 열씩 앞선다.
+                    name = (char)(name[0] - 1) + name.Substring(1);
+                }
+                table.Columns.Add(name);
+            }
+        }
 
         /// <summary>파일 스트림에 맞는 Excel 또는 CSV 판독기를 반환한다.</summary>
         /// <param name="stream">열린 원본 파일 스트림</param>
@@ -47,15 +66,10 @@ namespace PlcXmlGenerator
                 do
                 {
                     var table = new DataTable(isCsv ? Path.GetFileName(path) : reader.Name);
-                    foreach (string name in Columns)
-                    {
-                        table.Columns.Add(name);
-                    }
-
                     bool found = false;
                     while (reader.Read())
                     {
-                        var cells = new string[Columns.Length];
+                        var cells = new string[found ? table.Columns.Count : Columns.Length];
                         cells[0] = (reader.Depth + 1).ToString(CultureInfo.InvariantCulture);
                         for (int i = 1; i < cells.Length; i++)
                         {
@@ -66,7 +80,13 @@ namespace PlcXmlGenerator
 
                         if (!found)
                         {
-                            found = cells[5] == "태그" && cells[7].Equals("START", StringComparison.OrdinalIgnoreCase);
+                            bool hasSvPv = cells[6].Equals("SV_PV", StringComparison.OrdinalIgnoreCase);
+                            int startColumn = hasSvPv ? 8 : 7;
+                            found = cells[5] == "태그" && cells[startColumn].Equals("START", StringComparison.OrdinalIgnoreCase);
+                            if (found)
+                            {
+                                AddColumns(table, hasSvPv);
+                            }
                             continue;
                         }
 

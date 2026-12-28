@@ -20,6 +20,8 @@ namespace PlcXmlGenerator
             var rows = new List<MapRow>();
             var blocks = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var groups = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            // SV_PV는 표시 전용이며 영역부터 마지막 Type까지의 위치만 바뀐다.
+            int shift = table.Columns.Contains("F SV_PV") ? 1 : 0;
             string pioDevice = null;
             foreach (DataRow data in table.Rows)
             {
@@ -28,7 +30,7 @@ namespace PlcXmlGenerator
                     Line = (string)data[0],
                     Area = ((string)data[4]).ToUpperInvariant(),
                     Tag = (string)data[5],
-                    Device = (string)data[6]
+                    Device = (string)data[6 + shift]
                 };
                 // 예약 행은 화면에 유지하되 필수값 검사와 주소 점유 전에 제외한다.
                 if (row.Tag.IndexOf("RESERVED", StringComparison.OrdinalIgnoreCase) >= 0 ||
@@ -38,7 +40,7 @@ namespace PlcXmlGenerator
                 }
 
                 int errorCount = errors.Count;
-                CheckFields(data, row, errors);
+                CheckFields(data, row, errors, shift);
                 if (row.Tag.StartsWith("PIO_", StringComparison.OrdinalIgnoreCase))
                 {
                     row.Group = "PIO_BLOCK_ITEMGROUP";
@@ -88,7 +90,7 @@ namespace PlcXmlGenerator
             }
             if (table.Rows.Count == 0)
             {
-                errors.Add("E열 태그와 G열 START 헤더 아래에 데이터가 필요합니다.");
+                errors.Add("E열 태그와 H열 START(기존 양식 G열) 헤더 아래에 데이터가 필요합니다.");
             }
             else if (rows.Count == 0 && errors.Count == 0)
             {
@@ -97,12 +99,12 @@ namespace PlcXmlGenerator
             return rows;
         }
 
-        /// <summary>data의 필수 열과 주소를 검사해 row에 반영하고 오류는 errors에 기록한다.</summary>
-        private static void CheckFields(DataRow data, MapRow row, List<string> errors)
+        /// <summary>data의 필수 열과 주소를 검사해 row에 반영하고 오류는 errors에 기록한다. shift는 SV_PV로 인한 열 이동량이다.</summary>
+        private static void CheckFields(DataRow data, MapRow row, List<string> errors, int shift)
         {
             if (row.Tag.Length == 0 || row.Device.Length == 0)
             {
-                errors.Add(row.Error("E 태그와 F 영역은 필수입니다."));
+                errors.Add(row.Error("E 태그와 " + data.Table.Columns[6 + shift].ColumnName + "은 필수입니다."));
             }
             try
             {
@@ -114,42 +116,42 @@ namespace PlcXmlGenerator
                 errors.Add(row.Error(ex.Message));
             }
 
-            bool start = int.TryParse((string)data[7], NumberStyles.None, CultureInfo.InvariantCulture, out row.Start);
-            bool end = int.TryParse((string)data[8], NumberStyles.None, CultureInfo.InvariantCulture, out row.End);
-            bool length = int.TryParse((string)data[9], NumberStyles.None, CultureInfo.InvariantCulture, out row.Length);
+            bool start = int.TryParse((string)data[7 + shift], NumberStyles.None, CultureInfo.InvariantCulture, out row.Start);
+            bool end = int.TryParse((string)data[8 + shift], NumberStyles.None, CultureInfo.InvariantCulture, out row.End);
+            bool length = int.TryParse((string)data[9 + shift], NumberStyles.None, CultureInfo.InvariantCulture, out row.Length);
             if (!start || row.Start > 999999)
             {
-                errors.Add(row.Error("G START는 0~999999 정수여야 합니다."));
+                errors.Add(row.Error(data.Table.Columns[7 + shift].ColumnName + "는 0~999999 정수여야 합니다."));
             }
             if (!end)
             {
-                errors.Add(row.Error("H END는 0 이상의 정수여야 합니다."));
+                errors.Add(row.Error(data.Table.Columns[8 + shift].ColumnName + "는 0 이상의 정수여야 합니다."));
             }
             if (!length || row.Length < 1)
             {
-                errors.Add(row.Error("I Length는 양의 정수여야 합니다."));
+                errors.Add(row.Error(data.Table.Columns[9 + shift].ColumnName + "는 양의 정수여야 합니다."));
             }
             if (start && end && length && (long)row.End - row.Start + 1 != row.Length)
             {
                 errors.Add(row.Error("END - START + 1과 Length 불일치"));
             }
 
-            string kind = ((string)data[10]).ToUpperInvariant();
+            string kind = ((string)data[10 + shift]).ToUpperInvariant();
             row.Bit = kind == "BIT";
             if (!row.Bit && kind != "WORD")
             {
-                errors.Add(row.Error("J Type은 Word 또는 Bit여야 합니다."));
+                errors.Add(row.Error(data.Table.Columns[10 + shift].ColumnName + "은 Word 또는 Bit여야 합니다."));
             }
-            if (!Types.TryGetValue(((string)data[13]).ToUpperInvariant(), out row.Representation))
+            if (!Types.TryGetValue(((string)data[13 + shift]).ToUpperInvariant(), out row.Representation))
             {
-                errors.Add(row.Error("M Type은 DEC, ASCII 또는 BOOL이어야 합니다."));
+                errors.Add(row.Error(data.Table.Columns[13 + shift].ColumnName + "은 DEC, ASCII 또는 BOOL이어야 합니다."));
             }
             if (row.Bit || row.Tag.StartsWith("PIO_", StringComparison.OrdinalIgnoreCase))
             {
-                string index = (string)data[11];
+                string index = (string)data[11 + shift];
                 if (index.Length != 1 || !int.TryParse(index, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out row.Index))
                 {
-                    errors.Add(row.Error("K Index는 16진수 한 자리(0~F)여야 합니다."));
+                    errors.Add(row.Error(data.Table.Columns[11 + shift].ColumnName + "는 16진수 한 자리(0~F)여야 합니다."));
                 }
             }
         }
