@@ -26,7 +26,7 @@
 - 임시 루트는 XmlGenerator.RootName에서 변경한다. Alarm과 RMS의 공통 000은 XmlGenerator.Code에 둔다.
 - 헤더는 E 태그, F SV_PV, H START(기존 양식은 E 태그와 G START)로 탐색한다. 6자리 고정 형식을 위해 START 및 LIST 순번이 999999를 초과하면 오류를 표시한다.
 - Workbook은 ExcelDataReader로 모든 시트를 DataTable에 읽는다. Validator는 각 행을 MapRow로 변환한다. BlockBuilder, PioBuilder, AlarmBuilder, RmsBuilder가 요소를 구성하고 XmlGenerator가 XML과 건수를 반환한다.
-- MainForm은 파일 처리 중 도구 모음을 잠그고 오류 탭에 실패 내용을 표시한다. 파일 로그와 별도 사용자 설정은 없다. 전체 통합 문서와 XML을 메모리에 유지하므로 대형 파일은 메모리 사용량이 늘어난다.
+- MainForm은 파일 처리 중 도구 모음을 잠그고 오류 탭에 실패 내용을 표시한다. 파일 선택을 확정하면 이전 오류를 지우고 첫 시트의 실제 행 수로 하단 상태를 표시한다. 파일 선택을 취소하면 기존 화면을 유지한다. 파일 로그와 별도 사용자 설정은 없다. 전체 통합 문서와 XML을 메모리에 유지하므로 대형 파일은 메모리 사용량이 늘어난다.
 
 ## 중복 행 제외
 

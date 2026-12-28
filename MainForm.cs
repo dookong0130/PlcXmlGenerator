@@ -27,25 +27,33 @@ namespace PlcXmlGenerator
                 {
                     return;
                 }
-                string path = dialog.FileName;
-                await RunAsync("파일 읽는 중", async () =>
-                {
-                    var loaded = await Task.Run(() => Workbook.Read(path));
-                    if (loaded.Count == 0)
-                    {
-                        throw new InvalidOperationException("시트가 없습니다.");
-                    }
-                    sheets.Items.Clear();
-                    tables = loaded;
-                    foreach (DataTable table in tables)
-                    {
-                        sheets.Items.Add(table.TableName);
-                    }
-                    fileLabel.Text = path;
-                    sheets.Enabled = true;
-                    sheets.SelectedIndex = 0;
-                });
+                await OpenFileAsync(dialog.FileName);
             }
+        }
+
+        /// <summary>이전 오류를 지우고 선택한 파일의 첫 시트를 표시한다.</summary>
+        /// <param name="path">사용자가 열기로 확정한 주소표 파일 경로</param>
+        private async Task OpenFileAsync(string path)
+        {
+            errors.Clear();
+            tabs.SelectedTab = sourcePage;
+            await RunAsync("파일 읽는 중", async () =>
+            {
+                var loaded = await Task.Run(() => Workbook.Read(path));
+                if (loaded.Count == 0)
+                {
+                    throw new InvalidOperationException("시트가 없습니다.");
+                }
+                sheets.Items.Clear();
+                tables = loaded;
+                foreach (DataTable table in tables)
+                {
+                    sheets.Items.Add(table.TableName);
+                }
+                fileLabel.Text = path;
+                sheets.Enabled = true;
+                sheets.SelectedIndex = 0;
+            });
         }
 
         /// <summary>sender는 시트 선택 상자, e는 선택 변경 정보이다. 이전 결과를 해제하고 선택 시트를 표시한다.</summary>
@@ -57,10 +65,14 @@ namespace PlcXmlGenerator
             }
             ClearResult();
             var table = tables[sheets.SelectedIndex];
+            // 양식이 다른 시트나 헤더가 없는 파일로 전환할 때 이전 열 바인딩을 제거한다.
+            grid.DataSource = null;
             grid.DataSource = table;
-            generateButton.Enabled = table.Rows.Count > 0;
+            // 파일을 읽는 동안 상위 도구 모음이 비활성화되므로 버튼 상태로 데이터 유무를 판단하지 않는다.
+            bool hasData = table.Rows.Count > 0;
+            generateButton.Enabled = hasData;
             tabs.SelectedTab = sourcePage;
-            status.Text = generateButton.Enabled ? "  데이터 " + table.Rows.Count + "행"
+            status.Text = hasData ? "  데이터 " + table.Rows.Count + "행"
                 : "  E열 태그와 H열 START(기존 양식 G열) 헤더 또는 데이터가 없습니다.";
         }
 
