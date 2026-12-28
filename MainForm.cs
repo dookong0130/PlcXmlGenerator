@@ -1,0 +1,153 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace PlcXmlGenerator
+{
+    /// <summary>파일과 시트 선택, 변환 및 저장 흐름을 관리한다.</summary>
+    public partial class MainForm : Form
+    {
+        private List<DataTable> tables;
+        private XmlGenerator result;
+
+        /// <summary>메인 화면을 초기화한다.</summary>
+        public MainForm()
+        {
+            InitializeComponent();
+        }
+
+        /// <summary>sender는 열기 버튼, e는 클릭 정보이다. 파일을 읽고 첫 시트를 선택한다.</summary>
+        private async void OpenClick(object sender, EventArgs e)
+        {
+            using (var dialog = new OpenFileDialog { Filter = "Excel (*.xls, *.xlsx)|*.xls;*.xlsx" })
+            {
+                if (dialog.ShowDialog(this) != DialogResult.OK)
+                {
+                    return;
+                }
+                string path = dialog.FileName;
+                await RunAsync("엑셀 읽는 중", async () =>
+                {
+                    var loaded = await Task.Run(() => Workbook.Read(path));
+                    if (loaded.Count == 0)
+                    {
+                        throw new InvalidOperationException("시트가 없습니다.");
+                    }
+                    sheets.Items.Clear();
+                    tables = loaded;
+                    foreach (DataTable table in tables)
+                    {
+                        sheets.Items.Add(table.TableName);
+                    }
+                    fileLabel.Text = path;
+                    sheets.Enabled = true;
+                    sheets.SelectedIndex = 0;
+                });
+            }
+        }
+
+        /// <summary>sender는 시트 선택 상자, e는 선택 변경 정보이다. 이전 결과를 해제하고 선택 시트를 표시한다.</summary>
+        private void SheetChanged(object sender, EventArgs e)
+        {
+            if (sheets.SelectedIndex < 0)
+            {
+                return;
+            }
+            ClearResult();
+            var table = tables[sheets.SelectedIndex];
+            grid.DataSource = table;
+            generateButton.Enabled = table.Rows.Count > 0;
+            tabs.SelectedTab = sourcePage;
+            status.Text = generateButton.Enabled ? "  데이터 " + table.Rows.Count + "행"
+                : "  E열 태그와 G열 START 헤더 또는 데이터가 없습니다.";
+        }
+
+        /// <summary>기존 미리보기와 저장 대상을 함께 초기화한다.</summary>
+        private void ClearResult()
+        {
+            result = null;
+            preview.Clear();
+            errors.Clear();
+            saveButton.Enabled = false;
+        }
+
+        /// <summary>sender는 생성 버튼, e는 클릭 정보이다. 선택 시트의 검증 결과 또는 XML을 표시한다.</summary>
+        private async void GenerateClick(object sender, EventArgs e)
+        {
+            ClearResult();
+            var table = tables[sheets.SelectedIndex];
+            await RunAsync("검증 및 XML 생성 중", async () =>
+            {
+                result = await Task.Run(() => new XmlGenerator(table));
+                if (result.Errors.Count > 0)
+                {
+                    errors.Lines = result.Errors.ToArray();
+                    tabs.SelectedTab = errorPage;
+                    status.Text = "  오류 " + result.Errors.Count + "건";
+                    return;
+                }
+                preview.Text = result.Xml;
+                tabs.SelectedTab = previewPage;
+                saveButton.Enabled = true;
+                status.Text = "  " + result.Summary;
+            });
+        }
+
+        /// <summary>sender는 저장 버튼, e는 클릭 정보이다. 선택 경로로 XML을 내보낸다.</summary>
+        private async void SaveClick(object sender, EventArgs e)
+        {
+            using (var dialog = new SaveFileDialog { Filter = "XML (*.xml)|*.xml", DefaultExt = "xml" })
+            {
+                if (dialog.ShowDialog(this) != DialogResult.OK)
+                {
+                    return;
+                }
+                string path = dialog.FileName;
+                if (!path.EndsWith(".xml", StringComparison.OrdinalIgnoreCase))
+                {
+                    MessageBox.Show(this, "확장자가 .xml인 파일을 지정하세요.");
+                    return;
+                }
+                await RunAsync("저장 중", async () =>
+                {
+                    await Task.Run(() => result.Save(path));
+                    status.Text = "  저장 완료    " + result.Summary;
+                });
+            }
+        }
+
+        /// <summary>message를 표시하고 action을 실행하는 동안 중복 요청을 차단한다.</summary>
+        private async Task RunAsync(string message, Func<Task> action)
+        {
+            bar.Enabled = false;
+            status.Text = "  " + message;
+            try
+            {
+                await action();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.WriteLine(ex);
+                errors.Text = ex.Message;
+                tabs.SelectedTab = errorPage;
+                status.Text = "  " + message + " 오류";
+            }
+            finally
+            {
+                bar.Enabled = true;
+            }
+        }
+
+        /// <summary>e는 종료 요청 정보이다. 파일 처리 도중 폼이 해제되지 않도록 한다.</summary>
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            base.OnFormClosing(e);
+            if (!bar.Enabled && e.CloseReason == CloseReason.UserClosing)
+            {
+                e.Cancel = true;
+            }
+        }
+    }
+}

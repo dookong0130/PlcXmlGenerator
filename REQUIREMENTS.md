@@ -1,0 +1,302 @@
+﻿# PLC Excel to XML 변환 프로그램 개발 요청
+
+## 1. 프로젝트 생성
+
+엑셀에 작성된 PLC Address Map을 읽어서 지정된 형식의 XML 파일을 자동 생성하는 프로그램을 만들어줘.
+
+전역 AGENTS.md 개발 규칙을 준수하고 아래 환경으로 신규 프로젝트를 생성해줘.
+
+- 프로젝트명: PlcXmlGenerator
+- 생성 경로: `D:\Git\PlcXmlGenerator`
+- C# Windows Forms
+- Visual Studio 2022
+- .NET Framework 4.6.2
+- Any CPU
+- Designer 기반 화면 구성
+- 폐쇄망 환경에서 실행 가능
+- Microsoft Excel 설치 없이 엑셀 파일 읽기 가능
+- 외부 라이브러리는 라이선스 및 Framework 호환성을 확인하여 선정
+- GitHub 업로드는 별도 요청 전까지 진행하지 않음
+
+## 2. 프로그램 주요 기능
+
+- 엑셀 파일 불러오기
+- 엑셀 시트 선택
+- 엑셀 데이터 DataGridView 표시
+- XML 생성
+- 생성된 XML 미리보기
+- XML 파일 저장
+- 데이터 유효성 검사
+- 변환 오류 발생 시 해당 엑셀 행과 오류 내용 표시
+- 생성된 Block, ItemGroup, Item 개수 표시
+
+## 3. 엑셀 양식
+
+| 열 | 컬럼명 | 예시 |
+|---|---|---|
+| A | 데이터수집유형 | POLLING |
+| B | 대상설비종류 | |
+| C | 방향 | |
+| D | Area | Alarm, RMS |
+| E | 태그 | NETWORK_STATE |
+| F | 영역 | D |
+| G | START | 14000 |
+| H | END | 14000 |
+| I | Length | 1 |
+| J | Type | Word, Bit |
+| K | Index | -, 0~F |
+| L | OPC Tag | NETWORK_STATE |
+| M | Type | DEC, BOOL, ASCII |
+
+J열과 M열은 컬럼명이 동일하므로 열 위치를 기준으로 구분한다.
+
+## 4. 일반 Block 생성 규칙
+
+| XML 속성 | 생성 규칙 |
+|---|---|
+| Name | 태그명 + `_BLOCK` |
+| DeviceCode | F열 영역 |
+| HeadDevice | G열 START를 앞에 0을 채워 6자리로 변환 |
+| Points | I열 Length |
+
+## 5. 일반 Item 생성 규칙
+
+| XML 속성 | 생성 규칙 |
+|---|---|
+| Name | E열 태그 |
+| Offset | 0 |
+| Points | I열 Length |
+| Representation | M열 Type 변환 |
+| Trigger | 태그명 기준 결정 |
+| Value | 빈 문자열 |
+
+### Representation 변환
+
+| Type | Representation |
+|---|---|
+| DEC | I |
+| ASCII | A |
+| BOOL | BIT |
+
+### Trigger 변환
+
+태그명에 아래 문자열이 포함되어 있으면 대소문자 구분 없이 `I`를 적용한다.
+
+- NETWORK
+- EES
+- EQUIPMENT
+
+나머지는 모두 `C`를 적용한다.
+
+향후 Trigger 규칙이 변경될 수 있으므로 별도 메서드로 분리한다.
+
+### XML 생성 예시
+
+```xml
+<BlockMap>
+    <Block Name="NETWORK_STATE_BLOCK" DeviceCode="D" HeadDevice="014000" Points="1">
+        <Item Name="NETWORK_STATE" Offset="0" Points="1" Representation="I" Trigger="I" Value=""/>
+    </Block>
+
+    <Block Name="EES_MODE_BLOCK" DeviceCode="D" HeadDevice="014001" Points="1">
+        <Item Name="EES_MODE" Offset="0" Points="1" Representation="I" Trigger="I" Value=""/>
+    </Block>
+
+    <Block Name="CURRENT_CARRIER_ID_01_BLOCK" DeviceCode="D" HeadDevice="018269" Points="10">
+        <Item Name="CURRENT_CARRIER_ID_01" Offset="0" Points="10" Representation="A" Trigger="C" Value=""/>
+    </Block>
+</BlockMap>
+```
+
+## 6. PIO 데이터 생성 규칙
+
+태그명이 `PIO_`로 시작하면 IN, OUT 및 번호에 관계없이 모두 하나의 ItemGroup으로 생성한다.
+
+Area가 비어 있어도 적용한다.
+
+| 항목 | 생성 규칙 |
+|---|---|
+| Block Name | PIO_BLOCK |
+| ItemGroup Name | PIO_BLOCK_ITEMGROUP |
+| HeadDevice | 그룹 내 최소 START 주소를 6자리로 변환 |
+| Block Points | 최대 END - 최소 START + 1 |
+| Item Name | 엑셀 태그명 |
+| Offset | (현재 START - 최소 START):Index |
+| Points | 1:1 |
+| Representation | BIT |
+| Trigger | C |
+| Value | 빈 문자열 |
+
+Index는 엑셀의 16진수 값을 10진수로 변환한다.
+
+- A → 10
+- B → 11
+- C → 12
+- D → 13
+- E → 14
+- F → 15
+
+### XML 생성 예시
+
+```xml
+<ItemGroupCollection>
+    <ItemGroup Name="PIO_BLOCK_ITEMGROUP">
+        <Item Name="PIO_IN_1_1SIGNAL" Offset="0:0" Points="1:1" Representation="BIT" Trigger="C" Value=""/>
+        <Item Name="PIO_IN_1_2SIGNAL" Offset="0:1" Points="1:1" Representation="BIT" Trigger="C" Value=""/>
+        <Item Name="PIO_OUT_1_3SIGNAL" Offset="0:10" Points="1:1" Representation="BIT" Trigger="C" Value=""/>
+        <Item Name="PIO_OUT_1_8SIGNAL" Offset="0:15" Points="1:1" Representation="BIT" Trigger="C" Value=""/>
+        <Item Name="PIO_IN_2_1SIGNAL" Offset="1:0" Points="1:1" Representation="BIT" Trigger="C" Value=""/>
+    </ItemGroup>
+</ItemGroupCollection>
+
+<BlockMap>
+    <Block Name="PIO_BLOCK" DeviceCode="D" HeadDevice="018209" Points="2">
+        <ItemGroup Name="PIO_BLOCK_ITEMGROUP"/>
+    </Block>
+</BlockMap>
+```
+
+## 7. LIST 데이터 생성 규칙
+
+아래 두 조건을 모두 만족하면 ItemGroup 형태로 생성한다.
+
+- D열 Area에 값이 존재
+- E열 태그명에 `_LIST` 포함
+
+Block의 DeviceCode, HeadDevice, Points는 일반 Block과 동일하게 엑셀 데이터를 기준으로 생성한다.
+
+OPC Tag가 `-`여도 생성 대상에 포함한다.
+
+### 7-1. Alarm
+
+| 항목 | 생성 규칙 |
+|---|---|
+| Area | Alarm |
+| ItemGroup Name | ALARM_BLOCK_ITEMGROUP |
+| Item Name | ALM_000_ + 6자리 순번 |
+| 생성 개수 | Length × 16 |
+| Offset | (순번-1) / 16의 정수 몫 : (순번-1) % 16 |
+| Points | 1:1 |
+| Representation | BIT |
+| Multiplier | 1.0 |
+| Trigger | C |
+| Value | 빈 문자열 |
+
+순번은 1부터 시작한다.
+
+Length가 500이면 8,000개의 Item을 생성한다.
+
+```xml
+<ItemGroup Name="ALARM_BLOCK_ITEMGROUP">
+    <Item Name="ALM_000_000001" Offset="0:0" Points="1:1" Representation="BIT" Multiplier="1.0" Trigger="C" Value=""/>
+    <Item Name="ALM_000_000002" Offset="0:1" Points="1:1" Representation="BIT" Multiplier="1.0" Trigger="C" Value=""/>
+    <Item Name="ALM_000_000016" Offset="0:15" Points="1:1" Representation="BIT" Multiplier="1.0" Trigger="C" Value=""/>
+    <Item Name="ALM_000_000017" Offset="1:0" Points="1:1" Representation="BIT" Multiplier="1.0" Trigger="C" Value=""/>
+    <Item Name="ALM_000_008000" Offset="499:15" Points="1:1" Representation="BIT" Multiplier="1.0" Trigger="C" Value=""/>
+</ItemGroup>
+```
+
+```xml
+<Block Name="ALARM_INFO_LIST_BLOCK" DeviceCode="D" HeadDevice="015209" Points="500">
+    <ItemGroup Name="ALARM_BLOCK_ITEMGROUP"/>
+</Block>
+```
+
+### 7-2. RMS
+
+| 항목 | 생성 규칙 |
+|---|---|
+| Area | RMS |
+| ItemGroup Name | RMS_BLOCK_ITEMGROUP |
+| Item Name | PLC_RCP_000_ + 6자리 순번 |
+| 생성 개수 | Length |
+| Offset | 순번 - 1 |
+| Points | 1 |
+| Representation | I |
+| Multiplier | 1.0 |
+| Trigger | C |
+| Value | 빈 문자열 |
+
+순번은 1부터 시작한다.
+
+Length가 600이면 600개의 Item을 생성한다.
+
+```xml
+<ItemGroup Name="RMS_BLOCK_ITEMGROUP">
+    <Item Name="PLC_RCP_000_000001" Offset="0" Points="1" Representation="I" Multiplier="1.0" Trigger="C" Value=""/>
+    <Item Name="PLC_RCP_000_000002" Offset="1" Points="1" Representation="I" Multiplier="1.0" Trigger="C" Value=""/>
+    <Item Name="PLC_RCP_000_000600" Offset="599" Points="1" Representation="I" Multiplier="1.0" Trigger="C" Value=""/>
+</ItemGroup>
+```
+
+```xml
+<Block Name="RCP_INFO_LIST_BLOCK" DeviceCode="D" HeadDevice="014609" Points="600">
+    <ItemGroup Name="RMS_BLOCK_ITEMGROUP"/>
+</Block>
+```
+
+Alarm과 RMS의 Item 이름 중간에 있는 `000`은 현재 고정값으로 사용하고 향후 변경할 수 있도록 별도 상수로 관리한다.
+
+## 8. XML 공통 규칙
+
+- 모든 Point 속성은 `Points`로 통일한다.
+- ItemGroup 선언명과 Block 참조명은 반드시 일치해야 한다.
+- ItemGroupCollection 내부에 모든 ItemGroup을 생성한다.
+- BlockMap 내부에 모든 Block을 생성한다.
+- XML 특수문자를 정상 처리한다.
+- UTF-8 인코딩을 사용한다.
+- XML 들여쓰기를 적용한다.
+- 문자열 직접 조립을 지양하고 XML 전용 클래스를 사용한다.
+- 최상위 루트 노드명은 구현 전 사용자에게 확인한다.
+- 정의되지 않은 변환 규칙은 임의로 결정하지 않고 사용자에게 확인한다.
+
+## 9. 유효성 검사
+
+- 필수 데이터 누락
+- START, END, Length 숫자 형식 오류
+- END - START + 1과 Length 불일치
+- Bit Index 범위 오류
+- 중복 태그명
+- 중복 Block 및 ItemGroup 이름
+- 지원하지 않는 Type
+- 정의되지 않은 LIST Area
+- ItemGroup 참조 오류
+
+오류가 발생하면 엑셀 행 번호, 태그명, 오류 원인을 표시한다.
+
+## 10. 프로그램 설계
+
+다음 기능별로 클래스를 분리하여 관리한다.
+
+- 엑셀 파일 읽기
+- 엑셀 데이터 모델
+- 데이터 유효성 검사
+- 일반 Block 생성
+- PIO 그룹 생성
+- Alarm 그룹 생성
+- RMS 그룹 생성
+- XML 생성 및 저장
+- 화면 및 이벤트 처리
+
+향후 Area 종류 및 변환 규칙을 추가하기 쉽도록 설계한다.
+
+대량의 Item 생성 시 UI가 멈추지 않도록 처리한다.
+
+## 11. 개발 완료 조건
+
+- Visual Studio에서 솔루션 정상 로딩
+- WinForms Designer 정상 로딩
+- 전체 솔루션 빌드 성공
+- 샘플 엑셀 데이터를 이용한 XML 생성 테스트
+- Alarm 8,000개 생성 검증
+- RMS 600개 생성 검증
+- PIO Offset 및 Index 변환 검증
+- XML 문법 및 구조 검증
+- README.md 작성
+- DESIGN.md 작성
+- 프로젝트별 AGENTS.md 작성
+- 전역 개발 규칙에 따른 Git 초기화
+
+## 12. 최초 요청 이후 확정 사항 (앞 절보다 우선)
+
+.xls 및 .xlsx를 지원한다. 일반 Bit는 Offset="0:Index"로 변환하며 Index는 16진수에서 10진수로 변환한다. E~J와 M은 필수, K는 Bit 또는 PIO에서 필수이다. A~D와 L은 선택이다. PIO의 F열 영역 혼합 및 그룹 중복은 오류로 처리한다. 이름 비교는 대소문자를 무시하고 빈 행은 건너뛴다. 최상위 루트는 추후 확인 전까지 임시 이름을 사용한다.

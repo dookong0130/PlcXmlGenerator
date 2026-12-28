@@ -1,0 +1,169 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Xml;
+using System.Xml.Linq;
+
+namespace PlcXmlGenerator
+{
+    /// <summary>공통 Block 및 Item 속성을 구성하고 일반 행을 처리한다.</summary>
+    internal static class BlockBuilder
+    {
+        /// <summary>태그 tag에서 초기 수집 대상 여부를 판정해 Trigger를 반환한다.</summary>
+        private static string Trigger(string tag)
+        {
+            string name = tag.ToUpperInvariant();
+            return name.Contains("NETWORK") || name.Contains("EES") || name.Contains("EQUIPMENT") ? "I" : "C";
+        }
+
+        /// <summary>name은 이름, offset은 위치, points는 길이, type은 표현, trigger는 수집 조건, list는 배율 적용 여부이다.</summary>
+        public static XElement Item(string name, string offset, string points, string type, string trigger, bool list = false)
+        {
+            return new XElement("Item", new XAttribute("Name", name), new XAttribute("Offset", offset),
+                new XAttribute("Points", points), new XAttribute("Representation", type),
+                list ? new XAttribute("Multiplier", "1.0") : null,
+                new XAttribute("Trigger", trigger), new XAttribute("Value", ""));
+        }
+
+        /// <summary>row의 Block에 시작 주소 head와 길이 points를 적용하고 일반 Item 또는 그룹 참조를 넣는다.</summary>
+        public static XElement Create(MapRow row, int head, int points)
+        {
+            return new XElement("Block", new XAttribute("Name", row.Block), new XAttribute("DeviceCode", row.Device),
+                new XAttribute("HeadDevice", head.ToString("D6")), new XAttribute("Points", points),
+                row.Group == null
+                    ? Item(row.Tag, row.Bit ? "0:" + row.Index : "0", points.ToString(), row.Representation, Trigger(row.Tag))
+                    : new XElement("ItemGroup", new XAttribute("Name", row.Group)));
+        }
+    }
+
+    /// <summary>PIO 주소의 빈 워드도 Block 범위에 포함한다.</summary>
+    internal static class PioBuilder
+    {
+        /// <summary>rows의 비트를 group에 넣고 전체 주소 범위의 Block을 반환한다.</summary>
+        public static XElement Create(List<MapRow> rows, XElement group)
+        {
+            int head = rows.Min(row => row.Start);
+            foreach (MapRow row in rows)
+            {
+                group.Add(BlockBuilder.Item(row.Tag, (row.Start - head) + ":" + row.Index, "1:1", "BIT", "C"));
+            }
+            return BlockBuilder.Create(rows[0], head, checked(rows.Max(row => row.End) - head + 1));
+        }
+    }
+
+    /// <summary>알람 워드를 비트별로 전개한다.</summary>
+    internal static class AlarmBuilder
+    {
+        /// <summary>length 워드의 비트를 group에 순서대로 추가한다.</summary>
+        public static void Add(XElement group, int length)
+        {
+            for (int i = 0; i < length * 16; i++)
+            {
+                group.Add(BlockBuilder.Item("ALM_" + XmlGenerator.Code + "_" + (i + 1).ToString("D6"),
+                    i / 16 + ":" + i % 16, "1:1", "BIT", "C", true));
+            }
+        }
+    }
+
+    /// <summary>RMS 데이터를 워드별로 전개한다.</summary>
+    internal static class RmsBuilder
+    {
+        /// <summary>length개의 워드를 group에 순서대로 추가한다.</summary>
+        public static void Add(XElement group, int length)
+        {
+            for (int i = 0; i < length; i++)
+            {
+                group.Add(BlockBuilder.Item("PLC_RCP_" + XmlGenerator.Code + "_" + (i + 1).ToString("D6"),
+                    i.ToString(), "1", "I", "C", true));
+            }
+        }
+    }
+
+    /// <summary>선택 시트의 검증 결과와 저장 가능한 XML을 보관한다.</summary>
+    internal sealed class XmlGenerator
+    {
+        private const string RootName = "PlcConfig";
+        internal const string Code = "000";
+        public List<string> Errors { get; } = new List<string>();
+        public string Xml { get; private set; }
+        public string Summary { get; private set; }
+
+        /// <summary>table을 검증한 뒤 선언과 참조가 일치하는 경우에만 XML을 완성한다.</summary>
+        public XmlGenerator(DataTable table)
+        {
+            List<MapRow> rows = Validator.Validate(table, Errors);
+            if (Errors.Count > 0)
+            {
+                return;
+            }
+
+            var groups = new XElement("ItemGroupCollection");
+            var blocks = new XElement("BlockMap");
+            var root = new XElement(RootName, groups, blocks);
+            List<MapRow> pio = rows.Where(row => row.IsPio).ToList();
+            foreach (MapRow row in rows)
+            {
+                if (row.IsPio && row != pio[0])
+                {
+                    continue;
+                }
+
+                XElement block;
+                if (row.Group == null)
+                {
+                    block = BlockBuilder.Create(row, row.Start, row.Length);
+                }
+                else
+                {
+                    var group = new XElement("ItemGroup", new XAttribute("Name", row.Group));
+                    groups.Add(group);
+                    if (row.IsPio)
+                    {
+                        block = PioBuilder.Create(pio, group);
+                    }
+                    else
+                    {
+                        if (row.Area == "ALARM")
+                        {
+                            AlarmBuilder.Add(group, row.Length);
+                        }
+                        else
+                        {
+                            RmsBuilder.Add(group, row.Length);
+                        }
+                        block = BlockBuilder.Create(row, row.Start, row.Length);
+                    }
+
+                    if ((string)block.Element("ItemGroup")?.Attribute("Name") != (string)group.Attribute("Name"))
+                    {
+                        Errors.Add(row.Error("ItemGroup 참조 불일치"));
+                        return;
+                    }
+                }
+                blocks.Add(block);
+            }
+            Summary = string.Format("Block {0:N0}    ItemGroup {1:N0}    Item {2:N0}",
+                blocks.Elements().Count(), groups.Elements().Count(), root.Descendants("Item").Count());
+            var buffer = new StringBuilder();
+            var settings = new XmlWriterSettings { Indent = true, IndentChars = "    ", OmitXmlDeclaration = true };
+            using (var writer = XmlWriter.Create(buffer, settings))
+            {
+                root.WriteTo(writer);
+            }
+            Xml = buffer.ToString();
+        }
+
+        /// <summary>검증된 미리보기 전체를 path에 UTF-8로 저장한다.</summary>
+        public void Save(string path)
+        {
+            if (Xml == null)
+            {
+                throw new InvalidOperationException("먼저 오류를 수정하세요.");
+            }
+            File.WriteAllText(path, Xml, new UTF8Encoding(false));
+        }
+    }
+}

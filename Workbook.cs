@@ -1,0 +1,94 @@
+﻿using ExcelDataReader;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+
+namespace PlcXmlGenerator
+{
+    /// <summary>시트별 원본 행과 A~M열을 보관한다.</summary>
+    internal sealed class Workbook
+    {
+        private static readonly string[] Columns =
+        {
+            "행", "A 수집유형", "B 대상설비종류", "C 방향", "D Area", "E 태그",
+            "F 영역", "G START", "H END", "I Length", "J Type", "K Index", "L OPC Tag", "M Type"
+        };
+
+        /// <summary>path의 모든 시트를 읽고 원본 파일 잠금을 해제한다.</summary>
+        public static List<DataTable> Read(string path)
+        {
+            var sheets = new List<DataTable>();
+            using (var stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            using (var reader = ExcelReaderFactory.CreateReader(stream))
+            {
+                do
+                {
+                    var table = new DataTable(reader.Name);
+                    foreach (string name in Columns)
+                    {
+                        table.Columns.Add(name);
+                    }
+
+                    bool found = false;
+                    while (reader.Read())
+                    {
+                        var cells = new string[Columns.Length];
+                        cells[0] = (reader.Depth + 1).ToString(CultureInfo.InvariantCulture);
+                        for (int i = 1; i < cells.Length; i++)
+                        {
+                            cells[i] = i <= reader.FieldCount
+                                ? Convert.ToString(reader.GetValue(i - 1), CultureInfo.InvariantCulture).Trim()
+                                : string.Empty;
+                        }
+
+                        if (!found)
+                        {
+                            found = cells[5] == "태그" && cells[7].Equals("START", StringComparison.OrdinalIgnoreCase);
+                            continue;
+                        }
+
+                        if (cells.Skip(1).Any(value => value.Length > 0))
+                        {
+                            table.Rows.Add(cells);
+                        }
+                    }
+
+                    if (!found)
+                    {
+                        table.TableName = reader.Name + " (헤더 없음)";
+                    }
+                    sheets.Add(table);
+                }
+                while (reader.NextResult());
+            }
+            return sheets;
+        }
+    }
+
+    /// <summary>검증된 주소와 변환에 필요한 열을 연결한다.</summary>
+    internal sealed class MapRow
+    {
+        public string Line;
+        public string Area;
+        public string Tag;
+        public string Device;
+        public int Start;
+        public int End;
+        public int Length;
+        public int Index;
+        public bool Bit;
+        public string Representation;
+        public string Group;
+        public bool IsPio => Group == "PIO_BLOCK_ITEMGROUP";
+        public string Block => IsPio ? "PIO_BLOCK" : Tag + "_BLOCK";
+
+        /// <summary>reason을 현재 행 번호와 태그가 포함된 오류로 반환한다.</summary>
+        public string Error(string reason)
+        {
+            return Line + "행 [" + Tag + "] " + reason;
+        }
+    }
+}
