@@ -13,6 +13,8 @@
         private System.Windows.Forms.DataGridView grid;
         private System.Windows.Forms.TabPage previewPage;
         private System.Windows.Forms.TextBox preview;
+        private System.Windows.Forms.TabPage duplicatePage;
+        private System.Windows.Forms.DataGridView duplicateGrid;
         private System.Windows.Forms.TabPage errorPage;
         private System.Windows.Forms.TextBox errors;
         private System.Windows.Forms.Label status;
@@ -31,6 +33,8 @@
             this.grid = new System.Windows.Forms.DataGridView();
             this.previewPage = new System.Windows.Forms.TabPage();
             this.preview = new System.Windows.Forms.TextBox();
+            this.duplicatePage = new System.Windows.Forms.TabPage();
+            this.duplicateGrid = new System.Windows.Forms.DataGridView();
             this.errorPage = new System.Windows.Forms.TabPage();
             this.errors = new System.Windows.Forms.TextBox();
             this.status = new System.Windows.Forms.Label();
@@ -103,6 +107,19 @@
             this.preview.WordWrap = false;
             this.preview.ScrollBars = System.Windows.Forms.ScrollBars.Both;
             this.preview.BackColor = System.Drawing.Color.White;
+            this.tabs.Controls.Add(this.duplicatePage);
+            this.duplicatePage.Name = "duplicatePage";
+            this.duplicatePage.Text = "중복 내역";
+            this.duplicatePage.Controls.Add(this.duplicateGrid);
+            this.duplicateGrid.Name = "duplicateGrid";
+            this.duplicateGrid.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.duplicateGrid.ReadOnly = true;
+            this.duplicateGrid.AllowUserToAddRows = false;
+            this.duplicateGrid.AllowUserToDeleteRows = false;
+            this.duplicateGrid.RowHeadersVisible = false;
+            this.duplicateGrid.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.duplicateGrid.BackgroundColor = System.Drawing.Color.White;
+            this.duplicateGrid.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.DisplayedCells;
             this.tabs.Controls.Add(this.errorPage);
             this.errorPage.Text = "오류 목록";
             this.errorPage.Controls.Add(this.errors);

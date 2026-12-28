@@ -70,6 +70,8 @@ namespace PlcXmlGenerator
             result = null;
             preview.Clear();
             errors.Clear();
+            duplicateGrid.DataSource = null;
+            duplicatePage.Text = "중복 내역";
             saveButton.Enabled = false;
         }
 
@@ -81,11 +83,17 @@ namespace PlcXmlGenerator
             await RunAsync("검증 및 XML 생성 중", async () =>
             {
                 result = await Task.Run(() => new XmlGenerator(table));
+                int excluded = result.Warnings.Rows.Count;
+                if (excluded > 0)
+                {
+                    duplicateGrid.DataSource = result.Warnings;
+                    duplicatePage.Text = string.Format("중복 내역 ({0:N0})", excluded);
+                }
                 if (result.Errors.Count > 0)
                 {
                     errors.Lines = result.Errors.ToArray();
                     tabs.SelectedTab = errorPage;
-                    status.Text = "  오류 " + result.Errors.Count + "건";
+                    status.Text = string.Format("  오류 {0}건    중복 제외 경고 {1}건", result.Errors.Count, excluded);
                     return;
                 }
                 preview.Text = result.Xml;

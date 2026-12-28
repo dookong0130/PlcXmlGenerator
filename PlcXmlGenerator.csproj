@@ -26,6 +26,7 @@
     <Content Include="lib\LICENSE.txt"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
     <Compile Include="Program.cs" />
     <Compile Include="Workbook.cs" />
+    <Compile Include="DuplicateFilter.cs" />
     <Compile Include="Validator.cs" />
     <Compile Include="XmlGenerator.cs" />
     <Compile Include="MainForm.cs"><SubType>Form</SubType></Compile>

@@ -1,4 +1,4 @@
-# PlcXmlGenerator 설계
+﻿# PlcXmlGenerator 설계
 
 ## 확정된 변환 기준
 
@@ -27,3 +27,11 @@
 - 헤더는 E 태그와 G START로 탐색한다. 6자리 고정 형식을 위해 START 및 LIST 순번이 999999를 초과하면 오류를 표시한다.
 - Workbook은 ExcelDataReader로 모든 시트를 DataTable에 읽는다. Validator는 각 행을 MapRow로 변환한다. BlockBuilder, PioBuilder, AlarmBuilder, RmsBuilder가 요소를 구성하고 XmlGenerator가 XML과 건수를 반환한다.
 - MainForm은 파일 처리 중 도구 모음을 잠그고 오류 탭에 실패 내용을 표시한다. 파일 로그와 별도 사용자 설정은 없다. 전체 통합 문서와 XML을 메모리에 유지하므로 대형 파일은 메모리 사용량이 늘어난다.
+
+## 중복 행 제외
+
+중복으로 정상 데이터까지 저장할 수 없던 문제를 해결하기 위해 Validator가 행을 분류한 뒤 DuplicateFilter로 검사한다. 원본 순서로 채택한 행만 태그 및 영역별 목록에 보관한다. 이름을 먼저 대소문자 구분 없이 비교하고 이름이 다르면 같은 영역의 범위를 비교한다. 여러 행과 겹쳐도 제외 행당 경고 한 건만 기록하며 태그 일치를 우선하고 주소는 첫 충돌을 표시한다.
+
+PIO는 실제 입력 행의 비트만 비교하며 그룹 내 빈 워드는 점유하지 않는다. 제외 후 남은 PIO 행으로 범위와 Offset을 다시 계산한다. LIST는 전체 Word 범위를 점유한다. XmlGenerator.Warnings는 중복 내역 표에 연결하고 시트 변경 시 해제한다. 입력 형식 오류, PIO 영역 혼합과 남은 Block 및 ItemGroup 이름 충돌은 저장을 차단한다.
+
+Validator는 필수값 검사 전에 E열에서 RESERVED(대소문자 무시) 또는 리저브드가 포함된 행을 건너뛴다. 원본 DataTable은 유지하며 예약 행은 주소 점유, PIO 범위 계산 및 LIST 전개에 참여하지 않는다.

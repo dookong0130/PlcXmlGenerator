@@ -88,13 +88,16 @@ namespace PlcXmlGenerator
         private const string RootName = "PlcConfig";
         internal const string Code = "000";
         public List<string> Errors { get; } = new List<string>();
+        public DataTable Warnings { get; }
         public string Xml { get; private set; }
         public string Summary { get; private set; }
 
         /// <summary>table을 검증한 뒤 선언과 참조가 일치하는 경우에만 XML을 완성한다.</summary>
         public XmlGenerator(DataTable table)
         {
-            List<MapRow> rows = Validator.Validate(table, Errors);
+            var duplicates = new DuplicateFilter();
+            Warnings = duplicates.Warnings;
+            List<MapRow> rows = Validator.Validate(table, Errors, duplicates);
             if (Errors.Count > 0)
             {
                 return;
@@ -147,6 +150,7 @@ namespace PlcXmlGenerator
             }
             Summary = string.Format("Block {0:N0}    ItemGroup {1:N0}    Item {2:N0}",
                 blocks.Elements().Count(), groups.Elements().Count(), root.Descendants("Item").Count());
+            Summary += string.Format("    중복 제외 경고 {0:N0}건", Warnings.Rows.Count);
             var buffer = new StringBuilder();
             var settings = new XmlWriterSettings { Indent = true, IndentChars = "    ", OmitXmlDeclaration = true };
             using (var writer = XmlWriter.Create(buffer, settings))

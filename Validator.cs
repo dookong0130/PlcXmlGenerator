@@ -14,11 +14,10 @@ namespace PlcXmlGenerator
             { "DEC", "I" }, { "ASCII", "A" }, { "BOOL", "BIT" }
         };
 
-        /// <summary>table에서 변환 행을 만들고 모든 검증 실패를 errors에 누적한다.</summary>
-        public static List<MapRow> Validate(DataTable table, List<string> errors)
+        /// <summary>table에서 변환 행을 만들고 오류는 errors에, 중복 경고는 duplicates에 기록한다.</summary>
+        public static List<MapRow> Validate(DataTable table, List<string> errors, DuplicateFilter duplicates)
         {
             var rows = new List<MapRow>();
-            var tags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var blocks = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var groups = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             string pioDevice = null;
@@ -31,26 +30,18 @@ namespace PlcXmlGenerator
                     Tag = (string)data[5],
                     Device = (string)data[6]
                 };
-                rows.Add(row);
-                CheckFields(data, row, errors);
-                if (!tags.Add(row.Tag))
+                // 예약 행은 화면에 유지하되 필수값 검사와 주소 점유 전에 제외한다.
+                if (row.Tag.IndexOf("RESERVED", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    row.Tag.Contains("리저브드"))
                 {
-                    errors.Add(row.Error("중복 태그"));
+                    continue;
                 }
 
+                int errorCount = errors.Count;
+                CheckFields(data, row, errors);
                 if (row.Tag.StartsWith("PIO_", StringComparison.OrdinalIgnoreCase))
                 {
                     row.Group = "PIO_BLOCK_ITEMGROUP";
-                    if (pioDevice != null)
-                    {
-                        if (!pioDevice.Equals(row.Device, StringComparison.OrdinalIgnoreCase))
-                        {
-                            errors.Add(row.Error("PIO 영역 혼합 (" + pioDevice + ", " + row.Device + ")"));
-                        }
-                        // 이후 PIO 행은 최초 행의 Block과 그룹을 공유한다.
-                        continue;
-                    }
-                    pioDevice = row.Device;
                 }
                 else if (row.Area.Length > 0 && row.Tag.IndexOf("_LIST", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
@@ -65,6 +56,27 @@ namespace PlcXmlGenerator
                     }
                 }
 
+                if (row.IsPio && pioDevice != null && !pioDevice.Equals(row.Device, StringComparison.OrdinalIgnoreCase))
+                {
+                    errors.Add(row.Error("PIO 영역 혼합 (" + pioDevice + ", " + row.Device + ")"));
+                }
+
+                // 입력 오류가 있는 행은 다른 행의 주소나 태그를 점유하지 않는다.
+                if (errors.Count != errorCount || !duplicates.Accept(row))
+                {
+                    continue;
+                }
+
+                rows.Add(row);
+                if (row.IsPio)
+                {
+                    if (pioDevice != null)
+                    {
+                        continue;
+                    }
+                    pioDevice = row.Device;
+                }
+
                 if (!blocks.Add(row.Block))
                 {
                     errors.Add(row.Error("중복 Block " + row.Block));
@@ -74,9 +86,13 @@ namespace PlcXmlGenerator
                     errors.Add(row.Error("중복 ItemGroup " + row.Group));
                 }
             }
-            if (rows.Count == 0)
+            if (table.Rows.Count == 0)
             {
                 errors.Add("E열 태그와 G열 START 헤더 아래에 데이터가 필요합니다.");
+            }
+            else if (rows.Count == 0 && errors.Count == 0)
+            {
+                errors.Add("예약 태그를 제외하면 XML로 생성할 데이터가 없습니다.");
             }
             return rows;
         }
