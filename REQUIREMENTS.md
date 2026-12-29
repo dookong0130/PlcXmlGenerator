@@ -325,3 +325,12 @@ E열 태그명에 RESERVED(대소문자 무시) 또는 리저브드가 포함된
 ## 16. 엑셀 붙여넣기
 
 헤더 없는 A~M 13열(SV_PV 없음)과 A~N 14열(SV_PV 포함)을 모두 지원한다. 두 양식을 이어 붙이면 13열 데이터의 SV_PV는 빈 값으로 채운다. 붙여넣기 또는 Ctrl+V로 데이터를 교체하고 추가 붙여넣기로 현재 시트의 끝에 이어 붙인다. 복사한 데이터는 1행부터 번호를 매기며 추가 시 기존 번호에 이어서 표시한다. 파일 입력과 같은 XML 생성 및 중복 검사 규칙을 적용한다.
+
+## 17. DataGathering과 Transaction
+
+BlockMap 다음에 DataGathering, Transaction을 순서대로 생성한다. 두 MultiBlock의 공통 속성은 StartUp="true", Priority="5", LogMode="NORMAL"이다.
+
+- Scan은 SCAN_MULTIBLOCK(Interval 200, NetworkNo와 PCNo는 빈 문자열)을 항상 생성한다. 채택한 행 중 A열 POLLING에 해당하는 Block만 Trigger="D"로 참조한다.
+- OnDemand는 빈 요소로 유지한다.
+- LinkTest는 항상 MULTIBLOCK(Interval 12000)에 NETWORK_START_BLOCK과 Item NETWORK_START(Value="1")를 생성한다.
+- Transaction은 빈 Receive와 Send를 순서대로 포함한다.

@@ -28,6 +28,7 @@ namespace PlcXmlGenerator
                 var row = new MapRow
                 {
                     Line = (string)data[0],
+                    IsPolling = string.Equals((string)data[1], "POLLING", StringComparison.OrdinalIgnoreCase),
                     Area = ((string)data[4]).ToUpperInvariant(),
                     Tag = (string)data[5],
                     Device = (string)data[6 + shift]

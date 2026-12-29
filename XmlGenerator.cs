@@ -157,6 +157,10 @@ namespace PlcXmlGenerator
             Summary = string.Format("Block {0:N0}    ItemGroup {1:N0}    Item {2:N0}",
                 blocks.Elements().Count(), groups.Elements().Count(), root.Descendants("Item").Count());
             Summary += string.Format("    중복 제외 경고 {0:N0}건", Warnings.Rows.Count);
+            // Scan 참조와 LinkTest의 고정 Item은 주소표의 생성 건수에 포함하지 않는다.
+            root.Add(CreateDataGathering(rows, blocks));
+            root.Add(new XElement("Transaction", new XElement("Receive"), new XElement("Send")));
+
             var buffer = new StringBuilder();
             var settings = new XmlWriterSettings { Indent = true, IndentChars = "    ", OmitXmlDeclaration = true };
             using (var writer = XmlWriter.Create(buffer, settings))
@@ -164,6 +168,44 @@ namespace PlcXmlGenerator
                 root.WriteTo(writer);
             }
             Xml = buffer.ToString();
+        }
+
+        /// <summary>수집 대상과 고정 통신 설정을 담은 DataGathering 요소를 생성한다.</summary>
+        /// <param name="rows">예약 및 중복 제외 후 채택된 원본 행</param>
+        /// <param name="blocks">등록 순서와 참조 이름의 기준이 되는 BlockMap</param>
+        /// <returns>Scan, OnDemand, LinkTest를 순서대로 담은 요소</returns>
+        private static XElement CreateDataGathering(List<MapRow> rows, XElement blocks)
+        {
+            var scan = CreateMultiBlock("SCAN_MULTIBLOCK", 200);
+            scan.Add(new XAttribute("NetworkNo", ""), new XAttribute("PCNo", ""));
+
+            // PIO는 여러 행이 한 Block을 공유하므로 POLLING 행이 하나라도 있으면 한 번만 등록한다.
+            var targets = new HashSet<string>(rows.Where(row => row.IsPolling).Select(row => row.Block));
+            foreach (XElement block in blocks.Elements("Block"))
+            {
+                string name = (string)block.Attribute("Name");
+                if (targets.Contains(name))
+                {
+                    scan.Add(new XElement("Block", new XAttribute("Name", name), new XAttribute("Trigger", "D")));
+                }
+            }
+
+            // 주소표에 NETWORK_START가 없어도 드라이버의 고정 LinkTest 설정은 유지한다.
+            var link = CreateMultiBlock("MULTIBLOCK", 12000);
+            link.Add(new XElement("Block", new XAttribute("Name", "NETWORK_START_BLOCK"),
+                new XElement("Item", new XAttribute("Name", "NETWORK_START"), new XAttribute("Value", "1"))));
+
+            return new XElement("DataGathering", new XElement("Scan", scan),
+                new XElement("OnDemand"), new XElement("LinkTest", link));
+        }
+
+        /// <summary>Scan과 LinkTest가 공유하는 MultiBlock 기본 속성을 구성한다.</summary>
+        /// <param name="name">MultiBlock 이름</param>
+        /// <param name="interval">드라이버에 전달할 Interval 값</param>
+        private static XElement CreateMultiBlock(string name, int interval)
+        {
+            return new XElement("MultiBlock", new XAttribute("Name", name), new XAttribute("Interval", interval),
+                new XAttribute("StartUp", "true"), new XAttribute("Priority", "5"), new XAttribute("LogMode", "NORMAL"));
         }
 
         /// <summary>검증된 미리보기 전체를 path에 UTF-8로 저장한다.</summary>

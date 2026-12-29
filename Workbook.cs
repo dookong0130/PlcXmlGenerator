@@ -200,6 +200,7 @@ namespace PlcXmlGenerator
     internal sealed class MapRow
     {
         public string Line;
+        public bool IsPolling;
         public string Area;
         public string ListPrefix;
         public string Tag;
