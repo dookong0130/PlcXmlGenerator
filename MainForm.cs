@@ -56,6 +56,48 @@ namespace PlcXmlGenerator
             });
         }
 
+        /// <summary>sender는 메인 폼, e는 키 입력 정보이다. Ctrl+V로 교체 붙여넣기를 실행한다.</summary>
+        private void MainFormKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyData == (Keys.Control | Keys.V))
+            {
+                e.SuppressKeyPress = true;
+                pasteButton.PerformClick();
+            }
+        }
+
+        /// <summary>sender는 교체 또는 추가 버튼, e는 클릭 정보이다. UI 스레드에서만 클립보드를 읽는다.</summary>
+        private async void PasteClick(object sender, EventArgs e)
+        {
+            bool append = sender == appendButton;
+            await RunAsync(append ? "추가 붙여넣기" : "붙여넣기",
+                () => PasteAsync(Clipboard.GetText(TextDataFormat.UnicodeText), append));
+        }
+
+        /// <summary>복사한 범위를 검증한 뒤 현재 표를 교체하거나 선택한 시트에 추가한다.</summary>
+        /// <param name="text">엑셀에서 복사한 탭 구분 텍스트</param>
+        /// <param name="append">기존 시트 끝에 이어 붙이는 경우 true</param>
+        private async Task PasteAsync(string text, bool append)
+        {
+            int index = sheets.SelectedIndex;
+            DataTable current = append && index >= 0 ? tables[index] : null;
+            var pasted = await Task.Run(() => Workbook.ReadPaste(text, current));
+            if (current == null)
+            {
+                sheets.Items.Clear();
+                tables = new List<DataTable> { pasted };
+                sheets.Items.Add(pasted.TableName);
+                fileLabel.Text = "엑셀 붙여넣기  |  A~N열";
+                sheets.Enabled = true;
+                sheets.SelectedIndex = 0;
+            }
+            else
+            {
+                tables[index] = pasted;
+                ShowSheet(pasted);
+            }
+        }
+
         /// <summary>sender는 시트 선택 상자, e는 선택 변경 정보이다. 이전 결과를 해제하고 선택 시트를 표시한다.</summary>
         private void SheetChanged(object sender, EventArgs e)
         {
@@ -63,8 +105,13 @@ namespace PlcXmlGenerator
             {
                 return;
             }
+            ShowSheet(tables[sheets.SelectedIndex]);
+        }
+
+        /// <summary>table을 원본 표에 연결하고 이전 XML과 오류를 초기화한다.</summary>
+        private void ShowSheet(DataTable table)
+        {
             ClearResult();
-            var table = tables[sheets.SelectedIndex];
             // 양식이 다른 시트나 헤더가 없는 파일로 전환할 때 이전 열 바인딩을 제거한다.
             grid.DataSource = null;
             grid.DataSource = table;

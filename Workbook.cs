@@ -1,4 +1,5 @@
 ﻿using ExcelDataReader;
+using Microsoft.VisualBasic.FileIO;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -35,6 +36,86 @@ namespace PlcXmlGenerator
                 }
                 table.Columns.Add(name);
             }
+        }
+
+        /// <summary>헤더 없는 엑셀 복사 범위를 새 표로 읽어 정상 입력일 때만 교체할 수 있게 한다.</summary>
+        /// <param name="text">탭으로 열을 구분한 클립보드 문자열</param>
+        /// <param name="current">이어 붙일 원본 시트. 교체할 때는 null</param>
+        /// <returns>기존 행과 추가 행을 원본 순서대로 담은 14열 양식의 표</returns>
+        public static DataTable ReadPaste(string text, DataTable current)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                throw new InvalidDataException("엑셀에서 헤더를 제외한 A~N열을 복사하세요.");
+            }
+
+            var table = new DataTable(current == null ? "붙여넣기" : current.TableName);
+            AddColumns(table, true);
+            int line = 0;
+            if (current != null)
+            {
+                foreach (DataRow row in current.Rows)
+                {
+                    // 구형 파일에 추가할 때는 빈 SV_PV 열을 끼워 기존 주소 열의 위치를 맞춘다.
+                    var values = new List<object>(row.ItemArray);
+                    if (values.Count == Columns.Length - 1)
+                    {
+                        values.Insert(6, string.Empty);
+                    }
+                    table.Rows.Add(values.ToArray());
+                    line = int.Parse((string)row[0], CultureInfo.InvariantCulture);
+                }
+            }
+
+            int previousCount = table.Rows.Count;
+            using (var parser = new TextFieldParser(new StringReader(text)))
+            {
+                // 엑셀이 따옴표로 묶은 셀 내부의 탭과 줄바꿈은 구분자로 쓰지 않는다.
+                parser.SetDelimiters("\t");
+                parser.HasFieldsEnclosedInQuotes = true;
+                parser.TrimWhiteSpace = false;
+                int record = 0;
+                while (!parser.EndOfData)
+                {
+                    record++;
+                    string[] fields;
+                    try
+                    {
+                        fields = parser.ReadFields();
+                    }
+                    catch (MalformedLineException ex)
+                    {
+                        throw new InvalidDataException("붙여넣기 " + record + "행의 따옴표 형식을 확인하세요.", ex);
+                    }
+                    if (fields == null || fields.All(string.IsNullOrWhiteSpace))
+                    {
+                        continue;
+                    }
+                    if (fields.Length != Columns.Length - 1)
+                    {
+                        throw new InvalidDataException(string.Format(
+                            "붙여넣기 {0}행이 {1}열입니다. 헤더를 제외한 A~N 전체 14열을 복사하세요.", record, fields.Length));
+                    }
+                    if (fields[4].Trim() == "태그" && fields[7].Trim().Equals("START", StringComparison.OrdinalIgnoreCase))
+                    {
+                        throw new InvalidDataException("헤더를 제외하고 데이터 행만 복사하세요.");
+                    }
+
+                    var cells = new string[Columns.Length];
+                    line++;
+                    cells[0] = line.ToString(CultureInfo.InvariantCulture);
+                    for (int i = 0; i < fields.Length; i++)
+                    {
+                        cells[i + 1] = fields[i].Trim();
+                    }
+                    table.Rows.Add(cells);
+                }
+            }
+            if (table.Rows.Count == previousCount)
+            {
+                throw new InvalidDataException("붙여넣을 데이터가 없습니다.");
+            }
+            return table;
         }
 
         /// <summary>파일 스트림에 맞는 Excel 또는 CSV 판독기를 반환한다.</summary>

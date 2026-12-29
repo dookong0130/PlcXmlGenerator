@@ -55,3 +55,9 @@ Workbook에서 확장자가 .csv이면 ExcelDataReader의 CSV 판독기를 사�
 ## 혼합 Area 이름 처리
 
 A(B) 형식은 Validator가 태그의 첫 밑줄 앞부분을 대문자로 변환해 ListPrefix에 저장한다. 그룹명 중복 검사, Block의 그룹 참조와 Item 생성에 같은 접두어를 쓴다. 원본 Area는 유지하므로 혼합 Area의 Bit와 Word 구분은 태그 접두어와 무관하다.
+
+## 헤더 없는 엑셀 복사 범위
+
+MainForm은 교체와 추가 버튼을 구분하고 UI 스레드에서 유니코드 텍스트를 읽는다. Ctrl+V는 교체 버튼으로 연결한다. Workbook.ReadPaste는 .NET Framework의 Microsoft.VisualBasic.FileIO.TextFieldParser로 탭과 인용된 셀을 읽는다. 임시 파일은 만들지 않는다.
+
+현재 표와 별개의 DataTable에서 형식을 검사한 후 성공했을 때만 화면에 반영한다. 교체는 새 표 한 개를 만들고 추가는 현재 시트만 갱신한다. 오류 목록, 중복 내역과 미리보기는 성공 시 초기화한다. 주소와 Type 등 업무 검증은 기존 XML 생성 단계에서 처리한다.

@@ -4,6 +4,8 @@
     {
         private System.Windows.Forms.Panel bar;
         private System.Windows.Forms.Button openButton;
+        private System.Windows.Forms.Button pasteButton;
+        private System.Windows.Forms.Button appendButton;
         private System.Windows.Forms.ComboBox sheets;
         private System.Windows.Forms.Button generateButton;
         private System.Windows.Forms.Button saveButton;
@@ -24,6 +26,8 @@
         {
             this.bar = new System.Windows.Forms.Panel();
             this.openButton = new System.Windows.Forms.Button();
+            this.pasteButton = new System.Windows.Forms.Button();
+            this.appendButton = new System.Windows.Forms.Button();
             this.sheets = new System.Windows.Forms.ComboBox();
             this.generateButton = new System.Windows.Forms.Button();
             this.saveButton = new System.Windows.Forms.Button();
@@ -60,22 +64,34 @@
             this.bar.BackColor = System.Drawing.Color.White;
             this.bar.Controls.Add(this.openButton);
             this.openButton.Location = new System.Drawing.Point(16, 10);
-            this.openButton.Size = new System.Drawing.Size(125, 36);
+            this.openButton.Size = new System.Drawing.Size(94, 36);
             this.openButton.Text = "파일 열기";
             this.openButton.Click += new System.EventHandler(this.OpenClick);
+            this.bar.Controls.Add(this.pasteButton);
+            this.pasteButton.Name = "pasteButton";
+            this.pasteButton.Location = new System.Drawing.Point(118, 10);
+            this.pasteButton.Size = new System.Drawing.Size(104, 36);
+            this.pasteButton.Text = "붙여넣기";
+            this.pasteButton.Click += new System.EventHandler(this.PasteClick);
+            this.bar.Controls.Add(this.appendButton);
+            this.appendButton.Name = "appendButton";
+            this.appendButton.Location = new System.Drawing.Point(230, 10);
+            this.appendButton.Size = new System.Drawing.Size(138, 36);
+            this.appendButton.Text = "추가 붙여넣기";
+            this.appendButton.Click += new System.EventHandler(this.PasteClick);
             this.bar.Controls.Add(this.sheets);
-            this.sheets.Location = new System.Drawing.Point(153, 15);
-            this.sheets.Size = new System.Drawing.Size(260, 36);
+            this.sheets.Location = new System.Drawing.Point(376, 15);
+            this.sheets.Size = new System.Drawing.Size(142, 36);
             this.sheets.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.sheets.SelectedIndexChanged += new System.EventHandler(this.SheetChanged);
             this.bar.Controls.Add(this.generateButton);
-            this.generateButton.Location = new System.Drawing.Point(425, 10);
-            this.generateButton.Size = new System.Drawing.Size(130, 36);
+            this.generateButton.Location = new System.Drawing.Point(526, 10);
+            this.generateButton.Size = new System.Drawing.Size(96, 36);
             this.generateButton.Text = "XML 생성";
             this.generateButton.Click += new System.EventHandler(this.GenerateClick);
             this.bar.Controls.Add(this.saveButton);
-            this.saveButton.Location = new System.Drawing.Point(567, 10);
-            this.saveButton.Size = new System.Drawing.Size(130, 36);
+            this.saveButton.Location = new System.Drawing.Point(630, 10);
+            this.saveButton.Size = new System.Drawing.Size(96, 36);
             this.saveButton.Text = "XML 저장";
             this.saveButton.Click += new System.EventHandler(this.SaveClick);
             this.generateButton.Enabled = false;
@@ -86,7 +102,7 @@
             this.fileLabel.Size = new System.Drawing.Size(1070, 25);
             this.fileLabel.Anchor = System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
             this.fileLabel.AutoEllipsis = true;
-            this.fileLabel.Text = "PLC Address Map 파일을 선택하세요.  (.xls, .xlsx, .csv)";
+            this.fileLabel.Text = "파일을 열거나 엑셀에서 헤더를 제외한 A~N열을 복사해 붙여넣으세요. (Ctrl+V)";
             this.tabs.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tabs.Controls.Add(this.sourcePage);
             this.sourcePage.Text = "원본 데이터";
@@ -143,6 +159,8 @@
             this.Controls.Add(this.tabs);
             this.Controls.Add(this.bar);
             this.Controls.Add(this.status);
+            this.KeyPreview = true;
+            this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.MainFormKeyDown);
             this.Name = "MainForm";
             this.Text = "PLC Address Map  |  XML 변환기";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
