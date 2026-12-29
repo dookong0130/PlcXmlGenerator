@@ -33,9 +33,10 @@ namespace PlcXmlGenerator
                     Tag = (string)data[5],
                     Device = (string)data[6 + shift]
                 };
-                // 예약 행은 화면에 유지하되 필수값 검사와 주소 점유 전에 제외한다.
-                if (row.Tag.IndexOf("RESERVED", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    row.Tag.Contains("리저브드"))
+
+                // Reserve를 포함한 태그는 원본에만 남기고 필수값 검사와 주소 점유 전에 제외한다.
+
+                if(row.Tag.IndexOf("Reserve", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
                     continue;
                 }
@@ -105,7 +106,7 @@ namespace PlcXmlGenerator
             }
             else if (rows.Count == 0 && errors.Count == 0)
             {
-                errors.Add("예약 태그를 제외하면 XML로 생성할 데이터가 없습니다.");
+                errors.Add("Reserve 태그를 제외하면 XML로 생성할 데이터가 없습니다.");
             }
             return rows;
         }

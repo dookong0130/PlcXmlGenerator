@@ -34,7 +34,7 @@
 
 BlockMap의 PIO_LIST_BLOCK은 기존 PIO_BLOCK_ITEMGROUP을 참조한다. PIO는 실제 입력 행의 비트만 비교하며 그룹 내 빈 워드는 점유하지 않는다. 제외 후 남은 PIO 행으로 범위와 Offset을 다시 계산한다. LIST는 전체 Word 범위를 점유한다. XmlGenerator.Warnings는 중복 내역 표에 연결하고 시트 변경 시 해제한다. 입력 형식 오류, PIO 영역 혼합과 남은 Block 및 ItemGroup 이름 충돌은 저장을 차단한다.
 
-Validator는 필수값 검사 전에 E열에서 RESERVED(대소문자 무시) 또는 리저브드가 포함된 행을 건너뛴다. 원본 DataTable은 유지하며 예약 행은 주소 점유, PIO 범위 계산 및 LIST 전개에 참여하지 않는다.
+Validator는 필수값 검사 전에 E열에서 Reserve(대소문자 무시)가 포함된 행을 건너뛴다. 원본 DataTable은 유지하며 예약 행은 주소 점유, PIO 범위 계산 및 LIST 전개에 참여하지 않는다.
 
 ## Alarm 항목 수 변경
 
