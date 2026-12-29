@@ -136,11 +136,11 @@ namespace PlcXmlGenerator
                         // 기존 두 Area는 입력 Type과 무관하게 고유 이름과 생성 방식을 유지한다.
                         if (row.Area == "ALARM" || (row.Area != "RMS" && row.Bit))
                         {
-                            AlarmBuilder.Add(group, row.Length, row.Area == "ALARM" ? "ALM" : row.Area);
+                            AlarmBuilder.Add(group, row.Length, row.Area == "ALARM" ? "ALM" : row.ListPrefix);
                         }
                         else
                         {
-                            RmsBuilder.Add(group, row.Length, row.Area == "RMS" ? "PLC_RCP" : row.Area);
+                            RmsBuilder.Add(group, row.Length, row.Area == "RMS" ? "PLC_RCP" : row.ListPrefix);
                         }
                         block = BlockBuilder.Create(row, row.Start, row.Length);
                     }

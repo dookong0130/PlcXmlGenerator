@@ -113,6 +113,7 @@ namespace PlcXmlGenerator
     {
         public string Line;
         public string Area;
+        public string ListPrefix;
         public string Tag;
         public string Device;
         public int Start;

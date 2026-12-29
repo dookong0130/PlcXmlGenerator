@@ -48,4 +48,6 @@ Length가 1~15이면 그대로 생성하고 16 이상이면 16의 배수로 내�
 
 D열 Area가 있고 태그에 `_LIST`가 포함되면 그룹으로 만든다. PIO_로 시작하는 태그는 PIO 규칙이 우선이다. Area가 비어 있으면 일반 태그로 처리한다.
 
-Alarm과 RMS는 기존 규칙을 유지한다. 다른 Area는 K열(기존 J열) Type이 Bit이면 Alarm처럼, Word이면 RMS처럼 생성한다. 예를 들어 Area가 Temp라면 그룹명은 TEMP_BLOCK_ITEMGROUP이고 첫 Item은 TEMP_000_000001이다. Bit의 Index는 기존처럼 0~F로 입력하며 LIST Offset은 0:0부터 자동으로 계산한다. 같은 Area의 그룹은 하나만 허용한다.
+Alarm과 RMS는 기존 규칙을 유지한다. 다른 Area는 K열(기존 J열) Type이 Bit이면 Alarm처럼, Word이면 RMS처럼 생성한다. 예를 들어 Area가 Temp라면 그룹명은 TEMP_BLOCK_ITEMGROUP이고 첫 Item은 TEMP_000_000001이다. Bit의 Index는 기존처럼 0~F로 입력하며 LIST Offset은 0:0부터 자동으로 계산한다. 같은 그룹명은 하나만 허용한다.
+
+Area가 `FDC(SVID)`처럼 괄호를 포함하면 태그의 첫 밑줄 앞부분을 대문자로 사용한다. 예를 들어 `SVID_INFO_LIST`의 그룹명은 `SVID_BLOCK_ITEMGROUP`, 첫 Item은 `SVID_000_000001`이다. Block 이름은 기존처럼 `SVID_INFO_LIST_BLOCK`이다.

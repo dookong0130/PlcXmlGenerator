@@ -242,6 +242,8 @@ Alarm과 RMS의 Item 이름 중간에 있는 `000`은 현재 고정값으로 사
 
 기존 Alarm, RMS와 PIO의 처리 우선순위는 유지한다. 나머지 LIST는 대문자 Area를 사용해 그룹명을 `{AREA}_BLOCK_ITEMGROUP`, Item 이름을 `{AREA}_000_000001`부터 생성한다. Bit는 7-1, Word는 7-2의 개수, Offset, Points, Representation, Multiplier, Trigger, Value를 적용한다. Area가 비어 있으면 일반 Block으로 처리한다.
 
+Area가 A(B) 형식이면 대문자 Area 대신 태그의 첫 밑줄 앞부분을 대문자로 사용한다. FDC(SVID)와 SVID_INFO_LIST의 조합은 SVID를 사용한다. 첫 밑줄 앞이 비어 있으면 해당 행에 오류를 표시한다.
+
 ## 8. XML 공통 규칙
 
 - 모든 Point 속성은 `Points`로 통일한다.

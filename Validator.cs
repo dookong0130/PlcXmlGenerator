@@ -47,11 +47,16 @@ namespace PlcXmlGenerator
                 }
                 else if (row.Area.Length > 0 && row.Tag.IndexOf("_LIST", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
-                    row.Group = row.Area + "_BLOCK_ITEMGROUP";
-                    // Area가 그룹명과 Item 이름에 들어가므로 XML 문자 유효성을 확인한다.
+                    row.ListPrefix = GetListPrefix(row);
+                    if (row.ListPrefix.Length == 0)
+                    {
+                        errors.Add(row.Error("혼합 Area의 LIST 태그는 첫 밑줄 앞에 이름이 필요합니다."));
+                    }
+                    row.Group = row.ListPrefix + "_BLOCK_ITEMGROUP";
+                    // 그룹 선언과 참조에 사용하는 이름의 XML 문자 유효성을 확인한다.
                     try
                     {
-                        XmlConvert.VerifyXmlChars(row.Area);
+                        XmlConvert.VerifyXmlChars(row.ListPrefix);
                     }
                     catch (XmlException ex)
                     {
@@ -102,6 +107,19 @@ namespace PlcXmlGenerator
                 errors.Add("예약 태그를 제외하면 XML로 생성할 데이터가 없습니다.");
             }
             return rows;
+        }
+
+        /// <summary>row의 Area가 A(B) 형식이면 태그 첫 부분을, 아니면 기존 Area를 그룹 및 Item 접두어로 반환한다.</summary>
+        private static string GetListPrefix(MapRow row)
+        {
+            int open = row.Area.IndexOf('(');
+            int close = row.Area.LastIndexOf(')');
+            if (open > 0 && close > open + 1)
+            {
+                // LIST 판정에서 _LIST 포함 여부를 확인했으므로 밑줄이 반드시 존재한다.
+                return row.Tag.Substring(0, row.Tag.IndexOf('_')).Trim().ToUpperInvariant();
+            }
+            return row.Area;
         }
 
         /// <summary>data의 필수 열과 주소를 검사해 row에 반영하고 오류는 errors에 기록한다. shift는 SV_PV로 인한 열 이동량이다.</summary>

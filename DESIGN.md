@@ -51,3 +51,7 @@ Workbook에서 확장자가 .csv이면 ExcelDataReader의 CSV 판독기를 사�
 ## 기타 Area의 LIST 지원
 
 고정 Area 제한을 해제하고 AlarmBuilder와 RmsBuilder에 Item 이름 접두어를 전달한다. ALARM은 ALM, RMS는 PLC_RCP를 유지하고 그 외에는 대문자 Area를 사용한다. 신규 Area의 Bit는 AlarmBuilder, Word는 RmsBuilder로 처리한다. Area 이름이 PIO인 LIST와 실제 PIO 태그를 구분하기 위해 PIO 여부는 태그의 PIO_ 접두어로 판정한다.
+
+## 혼합 Area 이름 처리
+
+A(B) 형식은 Validator가 태그의 첫 밑줄 앞부분을 대문자로 변환해 ListPrefix에 저장한다. 그룹명 중복 검사, Block의 그룹 참조와 Item 생성에 같은 접두어를 쓴다. 원본 Area는 유지하므로 혼합 Area의 Bit와 Word 구분은 태그 접두어와 무관하다.
