@@ -21,14 +21,25 @@ namespace PlcXmlGenerator
         /// <summary>sender는 열기 버튼, e는 클릭 정보이다. 파일을 읽고 첫 시트를 선택한다.</summary>
         private async void OpenClick(object sender, EventArgs e)
         {
-            using (var dialog = new OpenFileDialog { Filter = "주소표 (*.xls, *.xlsx, *.csv)|*.xls;*.xlsx;*.csv|Excel (*.xls, *.xlsx)|*.xls;*.xlsx|CSV (*.csv)|*.csv" })
+            string path;
+            using (var dialog = new OpenFileDialog())
             {
-                if (dialog.ShowDialog(this) != DialogResult.OK)
+                // 사무실 환경의 COM 컨텍스트 경고를 줄이기 위해 기존 방식의 선택창을 사용한다.
+                dialog.AutoUpgradeEnabled = false;
+                dialog.Filter = "주소표 (*.xls, *.xlsx, *.csv)|*.xls;*.xlsx;*.csv|" +
+                    "Excel (*.xls, *.xlsx)|*.xls;*.xlsx|CSV (*.csv)|*.csv";
+
+                if(dialog.ShowDialog(this) != DialogResult.OK)
                 {
+
                     return;
                 }
-                await OpenFileAsync(dialog.FileName);
+
+                path = dialog.FileName;
             }
+
+            // 선택창을 해제한 뒤 경로만 비동기 파일 처리에 전달한다.
+            await OpenFileAsync(path);
         }
 
         /// <summary>이전 오류를 지우고 선택한 파일의 첫 시트를 표시한다.</summary>
@@ -247,24 +258,35 @@ namespace PlcXmlGenerator
         /// <summary>sender는 저장 버튼, e는 클릭 정보이다. 선택 경로로 XML을 내보낸다.</summary>
         private async void SaveClick(object sender, EventArgs e)
         {
-            using (var dialog = new SaveFileDialog { Filter = "XML (*.xml)|*.xml", DefaultExt = "xml" })
+            string path;
+            using (var dialog = new SaveFileDialog())
             {
-                if (dialog.ShowDialog(this) != DialogResult.OK)
+                // 열기와 동일하게 기존 방식의 저장창을 사용하고 저장 작업 전에 해제한다.
+                dialog.AutoUpgradeEnabled = false;
+                dialog.Filter = "XML (*.xml)|*.xml";
+                dialog.DefaultExt = "xml";
+
+                if(dialog.ShowDialog(this) != DialogResult.OK)
                 {
+
                     return;
                 }
-                string path = dialog.FileName;
-                if (!path.EndsWith(".xml", StringComparison.OrdinalIgnoreCase))
-                {
-                    MessageBox.Show(this, "확장자가 .xml인 파일을 지정하세요.");
-                    return;
-                }
-                await RunAsync("저장 중", async () =>
-                {
-                    await Task.Run(() => result.Save(path));
-                    status.Text = "  저장 완료    " + result.Summary;
-                });
+
+                path = dialog.FileName;
             }
+
+            if(!path.EndsWith(".xml", StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show(this, "확장자가 .xml인 파일을 지정하세요.");
+
+                return;
+            }
+
+            await RunAsync("저장 중", async () =>
+            {
+                await Task.Run(() => result.Save(path));
+                status.Text = "  저장 완료    " + result.Summary;
+            });
         }
 
         /// <summary>message를 표시하고 action을 실행하는 동안 중복 요청을 차단한다.</summary>

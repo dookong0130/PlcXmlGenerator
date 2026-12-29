@@ -71,3 +71,7 @@ Validator가 A열을 MapRow.IsPolling에 반영한다. XmlGenerator는 예약 �
 ## 원본 표 표시와 삭제
 
 MainForm은 표를 연결할 때 태그와 OPC Tag 열의 전체 값을 측정하고, 나머지 열은 표시 영역을 기준으로 맞춘다. 긴 셀은 줄바꿈과 표시 행 높이 자동 조절을 적용한다. 정렬에 따른 오삭제를 방지하기 위해 선택한 DataRowView의 실제 DataRow를 확보하고 사용자 확인 후 현재 DataTable에서만 제거한다. 삭제 시 기존 XML과 오류·중복 내역을 무효화한다.
+
+## 파일 대화상자 호환성
+
+사무실에서 첫 파일 선택 시 보고된 DisconnectedContext 경고에 대응해 열기와 저장 모두 AutoUpgradeEnabled를 false로 지정한다. STA UI 스레드에서 경로를 선택하고 대화상자를 해제한 뒤 비동기 읽기 또는 저장을 시작한다. 디버거의 경고 설정은 변경하지 않는다.
