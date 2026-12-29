@@ -47,3 +47,7 @@ Workbook에서 확장자가 .csv이면 ExcelDataReader의 CSV 판독기를 사�
 ## SV_PV 열 추가
 
 시트별로 헤더를 판별한다. 신규 F열은 원본 표시에만 사용한다. 기존 양식과 비교해 영역부터 한 열씩 이동하며 검증 메시지에도 원본 열 문자를 사용한다. 두 양식의 XML 변환 규칙은 같다.
+
+## 기타 Area의 LIST 지원
+
+고정 Area 제한을 해제하고 AlarmBuilder와 RmsBuilder에 Item 이름 접두어를 전달한다. ALARM은 ALM, RMS는 PLC_RCP를 유지하고 그 외에는 대문자 Area를 사용한다. 신규 Area의 Bit는 AlarmBuilder, Word는 RmsBuilder로 처리한다. Area 이름이 PIO인 LIST와 실제 PIO 태그를 구분하기 위해 PIO 여부는 태그의 PIO_ 접두어로 판정한다.

@@ -54,33 +54,33 @@ namespace PlcXmlGenerator
         }
     }
 
-    /// <summary>알람 항목을 16비트 단위로 생성한다.</summary>
+    /// <summary>Alarm 및 Bit LIST 항목을 16비트 단위로 생성한다.</summary>
     internal static class AlarmBuilder
     {
         private const int BitsPerWord = 16;
 
-        /// <summary>엑셀 length를 기준으로 알람 비트를 group에 순서대로 추가한다.</summary>
-        public static void Add(XElement group, int length)
+        /// <summary>length 기준으로 prefix를 이름 앞에 붙인 비트 항목을 group에 추가한다.</summary>
+        public static void Add(XElement group, int length, string prefix)
         {
             // 한 워드 미만은 그대로 생성하고 나머지는 완전한 워드 단위로 내린다.
             int count = length < BitsPerWord ? length : length - length % BitsPerWord;
             for (int i = 0; i < count; i++)
             {
-                group.Add(BlockBuilder.Item("ALM_" + XmlGenerator.Code + "_" + (i + 1).ToString("D6"),
+                group.Add(BlockBuilder.Item(prefix + "_" + XmlGenerator.Code + "_" + (i + 1).ToString("D6"),
                     i / BitsPerWord + ":" + i % BitsPerWord, "1:1", "BIT", "C", true));
             }
         }
     }
 
-    /// <summary>RMS 데이터를 워드별로 전개한다.</summary>
+    /// <summary>RMS 및 Word LIST 데이터를 워드별로 전개한다.</summary>
     internal static class RmsBuilder
     {
-        /// <summary>length개의 워드를 group에 순서대로 추가한다.</summary>
-        public static void Add(XElement group, int length)
+        /// <summary>prefix를 이름 앞에 붙인 워드 항목을 length개만큼 group에 추가한다.</summary>
+        public static void Add(XElement group, int length, string prefix)
         {
             for (int i = 0; i < length; i++)
             {
-                group.Add(BlockBuilder.Item("PLC_RCP_" + XmlGenerator.Code + "_" + (i + 1).ToString("D6"),
+                group.Add(BlockBuilder.Item(prefix + "_" + XmlGenerator.Code + "_" + (i + 1).ToString("D6"),
                     i.ToString(), "1", "I", "C", true));
             }
         }
@@ -133,13 +133,14 @@ namespace PlcXmlGenerator
                     }
                     else
                     {
-                        if (row.Area == "ALARM")
+                        // 기존 두 Area는 입력 Type과 무관하게 고유 이름과 생성 방식을 유지한다.
+                        if (row.Area == "ALARM" || (row.Area != "RMS" && row.Bit))
                         {
-                            AlarmBuilder.Add(group, row.Length);
+                            AlarmBuilder.Add(group, row.Length, row.Area == "ALARM" ? "ALM" : row.Area);
                         }
                         else
                         {
-                            RmsBuilder.Add(group, row.Length);
+                            RmsBuilder.Add(group, row.Length, row.Area == "RMS" ? "PLC_RCP" : row.Area);
                         }
                         block = BlockBuilder.Create(row, row.Start, row.Length);
                     }

@@ -41,17 +41,22 @@ namespace PlcXmlGenerator
 
                 int errorCount = errors.Count;
                 CheckFields(data, row, errors, shift);
-                if (row.Tag.StartsWith("PIO_", StringComparison.OrdinalIgnoreCase))
+                if (row.IsPio)
                 {
                     row.Group = "PIO_BLOCK_ITEMGROUP";
                 }
                 else if (row.Area.Length > 0 && row.Tag.IndexOf("_LIST", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
-                    if (row.Area != "ALARM" && row.Area != "RMS")
-                    {
-                        errors.Add(row.Error("미정의 LIST Area " + row.Area));
-                    }
                     row.Group = row.Area + "_BLOCK_ITEMGROUP";
+                    // Area가 그룹명과 Item 이름에 들어가므로 XML 문자 유효성을 확인한다.
+                    try
+                    {
+                        XmlConvert.VerifyXmlChars(row.Area);
+                    }
+                    catch (XmlException ex)
+                    {
+                        errors.Add(row.Error("D Area " + ex.Message));
+                    }
                     if (row.Length > 999999)
                     {
                         errors.Add(row.Error("LIST 순번이 6자리를 초과합니다."));
@@ -146,7 +151,7 @@ namespace PlcXmlGenerator
             {
                 errors.Add(row.Error(data.Table.Columns[13 + shift].ColumnName + "은 DEC, ASCII 또는 BOOL이어야 합니다."));
             }
-            if (row.Bit || row.Tag.StartsWith("PIO_", StringComparison.OrdinalIgnoreCase))
+            if (row.Bit || row.IsPio)
             {
                 string index = (string)data[11 + shift];
                 if (index.Length != 1 || !int.TryParse(index, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out row.Index))

@@ -122,7 +122,7 @@ namespace PlcXmlGenerator
         public bool Bit;
         public string Representation;
         public string Group;
-        public bool IsPio => Group == "PIO_BLOCK_ITEMGROUP";
+        public bool IsPio => Tag.StartsWith("PIO_", StringComparison.OrdinalIgnoreCase);
         public string Block => IsPio ? "PIO_BLOCK" : Tag + "_BLOCK";
 
         /// <summary>reason을 현재 행 번호와 태그가 포함된 오류로 반환한다.</summary>

@@ -238,6 +238,10 @@ Length가 600이면 600개의 Item을 생성한다.
 
 Alarm과 RMS의 Item 이름 중간에 있는 `000`은 현재 고정값으로 사용하고 향후 변경할 수 있도록 별도 상수로 관리한다.
 
+### 7-3. 기타 Area
+
+기존 Alarm, RMS와 PIO의 처리 우선순위는 유지한다. 나머지 LIST는 대문자 Area를 사용해 그룹명을 `{AREA}_BLOCK_ITEMGROUP`, Item 이름을 `{AREA}_000_000001`부터 생성한다. Bit는 7-1, Word는 7-2의 개수, Offset, Points, Representation, Multiplier, Trigger, Value를 적용한다. Area가 비어 있으면 일반 Block으로 처리한다.
+
 ## 8. XML 공통 규칙
 
 - 모든 Point 속성은 `Points`로 통일한다.
@@ -260,7 +264,7 @@ Alarm과 RMS의 Item 이름 중간에 있는 `000`은 현재 고정값으로 사
 - 중복 태그명
 - 중복 Block 및 ItemGroup 이름
 - 지원하지 않는 Type
-- 정의되지 않은 LIST Area
+- LIST Area의 XML 문자 유효성
 - ItemGroup 참조 오류
 
 오류가 발생하면 엑셀 행 번호, 태그명, 오류 원인을 표시한다.
@@ -304,7 +308,7 @@ Alarm과 RMS의 Item 이름 중간에 있는 `000`은 현재 고정값으로 사
 
 ## 13. 중복 처리 변경 (기존 중복 태그 오류 처리보다 우선)
 
-원본 순서에서 이미 채택한 태그 또는 같은 DeviceCode의 주소 범위와 겹치는 후속 행은 전체를 제외하고 경고한다. Word와 Bit가 겹쳐도 선행 행을 유지한다. Alarm과 RMS LIST는 Word와 동일하게 검사한다. Bit끼리는 Index가 다르면 같은 주소를 허용한다. 중복 내역에 제외 행과 기준 행의 행 번호, 태그, 주소 및 사유를 표시하고 경고만 있으면 XML 생성과 저장을 허용한다.
+원본 순서에서 이미 채택한 태그 또는 같은 DeviceCode의 주소 범위와 겹치는 후속 행은 전체를 제외하고 경고한다. Word와 Bit가 겹쳐도 선행 행을 유지한다. 모든 LIST는 Word와 동일하게 검사한다. Bit끼리는 Index가 다르면 같은 주소를 허용한다. 중복 내역에 제외 행과 기준 행의 행 번호, 태그, 주소 및 사유를 표시하고 경고만 있으면 XML 생성과 저장을 허용한다.
 
 ## 14. 예약 태그 제외
 
