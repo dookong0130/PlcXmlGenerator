@@ -194,10 +194,10 @@ namespace PlcXmlGenerator
                 }
             }
 
-            // 주소표에 NETWORK_START가 없어도 드라이버의 고정 LinkTest 설정은 유지한다.
+            // 주소표에 NETWORK_STATE가 없어도 드라이버의 고정 LinkTest 설정은 유지한다.
             var link = CreateMultiBlock("MULTIBLOCK", 12000);
-            link.Add(new XElement("Block", new XAttribute("Name", "NETWORK_START_BLOCK"),
-                new XElement("Item", new XAttribute("Name", "NETWORK_START"), new XAttribute("Value", "1"))));
+            link.Add(new XElement("Block", new XAttribute("Name", "NETWORK_STATE_BLOCK"),
+                new XElement("Item", new XAttribute("Name", "NETWORK_STATE"), new XAttribute("Value", "1"))));
 
             return new XElement("DataGathering", new XElement("Scan", scan),
                 new XElement("OnDemand"), new XElement("LinkTest", link));

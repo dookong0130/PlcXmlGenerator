@@ -71,4 +71,4 @@ Area가 `FDC(SVID)`처럼 괄호를 포함하면 태그의 첫 밑줄 앞부분�
 
 A열 데이터 수집유형이 `POLLING`인 행의 Block만 Scan에 등록한다. 대소문자는 구분하지 않는다. 빈 값이나 다른 유형도 BlockMap에는 유지한다. PIO는 채택된 행 중 하나라도 POLLING이면 PIO_LIST_BLOCK을 한 번 등록한다.
 
-LinkTest에는 항상 NETWORK_START_BLOCK과 NETWORK_START(Value 1)가 들어간다. 주소표에 해당 태그가 없어도 BlockMap에 새 주소를 만들지는 않는다. 실제 적용 전 드라이버의 참조 대상을 확인한다.
+LinkTest에는 항상 NETWORK_STATE_BLOCK과 NETWORK_STATE(Value 1)가 들어간다. 주소표에 해당 태그가 없어도 BlockMap에 새 주소를 만들지는 않는다. 실제 적용 전 드라이버의 참조 대상을 확인한다.

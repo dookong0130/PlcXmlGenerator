@@ -332,7 +332,7 @@ BlockMap 다음에 DataGathering, Transaction을 순서대로 생성한다. 두 
 
 - Scan은 SCAN_MULTIBLOCK(Interval 200, NetworkNo와 PCNo는 빈 문자열)을 항상 생성한다. 채택한 행 중 A열 POLLING에 해당하는 Block만 Trigger="D"로 참조한다.
 - OnDemand는 빈 요소로 유지한다.
-- LinkTest는 항상 MULTIBLOCK(Interval 12000)에 NETWORK_START_BLOCK과 Item NETWORK_START(Value="1")를 생성한다.
+- LinkTest는 항상 MULTIBLOCK(Interval 12000)에 NETWORK_STATE_BLOCK과 Item NETWORK_STATE(Value="1")를 생성한다.
 - Transaction은 빈 Receive와 Send를 순서대로 포함한다.
 
 ## 18. 원본 데이터 화면
