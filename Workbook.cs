@@ -13,6 +13,7 @@ namespace PlcXmlGenerator
     /// <summary>시트별 원본 행과 양식별 열을 보관한다.</summary>
     internal sealed class Workbook
     {
+        private const int FirstDataLine = 6;
         private static readonly string[] Columns =
         {
             "행", "A 데이터 수집유형", "B 대상설비종류", "C 방향", "D Area", "E 태그",
@@ -51,7 +52,7 @@ namespace PlcXmlGenerator
 
             var table = new DataTable(current == null ? "붙여넣기" : current.TableName);
             AddColumns(table, true);
-            int line = 0;
+            int line = FirstDataLine - 1;
             if (current != null)
             {
                 foreach (DataRow row in current.Rows)
@@ -64,6 +65,13 @@ namespace PlcXmlGenerator
                     }
                     table.Rows.Add(values.ToArray());
                     line = int.Parse((string)row[0], CultureInfo.InvariantCulture);
+
+                    // 파일에 붙여넣을 때 기존 행의 실제 파일 위치를 유지한다.
+                    if(current.ExtendedProperties.ContainsKey(row[0]))
+                    {
+                        table.ExtendedProperties[row[0]] = current.ExtendedProperties[row[0]];
+                    }
+
                 }
             }
 
@@ -158,7 +166,6 @@ namespace PlcXmlGenerator
                     while (reader.Read())
                     {
                         var cells = new string[found ? table.Columns.Count : Columns.Length];
-                        cells[0] = (reader.Depth + 1).ToString(CultureInfo.InvariantCulture);
                         for (int i = 1; i < cells.Length; i++)
                         {
                             cells[i] = i <= reader.FieldCount
@@ -178,10 +185,20 @@ namespace PlcXmlGenerator
                             continue;
                         }
 
-                        if (cells.Skip(1).Any(value => value.Length > 0))
+                        if(cells.Skip(1).Any(value => value.Length > 0))
                         {
+                            int line = FirstDataLine + table.Rows.Count;
+                            cells[0] = line.ToString(CultureInfo.InvariantCulture);
+
+                            // 화면 번호와 다른 실제 파일 행은 검증 오류에서 함께 안내한다.
+                            if(line != reader.Depth + 1)
+                            {
+                                table.ExtendedProperties[cells[0]] = reader.Depth + 1;
+                            }
+
                             table.Rows.Add(cells);
                         }
+
                     }
 
                     if (!found)
@@ -200,6 +217,7 @@ namespace PlcXmlGenerator
     internal sealed class MapRow
     {
         public string Line;
+        public int? FileLine;
         public bool IsPolling;
         public string Area;
         public string ListPrefix;
@@ -218,7 +236,9 @@ namespace PlcXmlGenerator
         /// <summary>reason을 현재 행 번호와 태그가 포함된 오류로 반환한다.</summary>
         public string Error(string reason)
         {
-            return Line + "행 [" + Tag + "] " + reason;
+            string location = FileLine.HasValue ? " (파일 " + FileLine.Value + "행)" : string.Empty;
+
+            return Line + "행" + location + " [" + Tag + "] " + reason;
         }
     }
 }
