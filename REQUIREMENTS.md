@@ -117,7 +117,7 @@ Area가 비어 있어도 적용한다.
 
 | 항목 | 생성 규칙 |
 |---|---|
-| Block Name | PIO_BLOCK |
+| Block Name | PIO_LIST_BLOCK |
 | ItemGroup Name | PIO_BLOCK_ITEMGROUP |
 | HeadDevice | 그룹 내 최소 START 주소를 6자리로 변환 |
 | Block Points | 최대 END - 최소 START + 1 |
@@ -151,7 +151,7 @@ Index는 엑셀의 16진수 값을 10진수로 변환한다.
 </ItemGroupCollection>
 
 <BlockMap>
-    <Block Name="PIO_BLOCK" DeviceCode="D" HeadDevice="018209" Points="2">
+    <Block Name="PIO_LIST_BLOCK" DeviceCode="D" HeadDevice="018209" Points="2">
         <ItemGroup Name="PIO_BLOCK_ITEMGROUP"/>
     </Block>
 </BlockMap>
