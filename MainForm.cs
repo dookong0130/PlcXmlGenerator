@@ -119,8 +119,90 @@ namespace PlcXmlGenerator
             bool hasData = table.Rows.Count > 0;
             generateButton.Enabled = hasData;
             tabs.SelectedTab = sourcePage;
-            status.Text = hasData ? "  데이터 " + table.Rows.Count + "행"
-                : "  E열 태그와 H열 START(기존 양식 G열) 헤더 또는 데이터가 없습니다.";
+            ResizeSourceColumns();
+            grid.ClearSelection();
+            status.Text = table.Columns.Count > 0 ? "  데이터 " + table.Rows.Count + "행"
+                : "  E열 태그와 H열 START(기존 양식 G열) 헤더가 없습니다.";
+        }
+
+        /// <summary>원본 표의 머리글과 내용을 맞추고 화면 밖의 긴 태그와 OPC Tag도 너비에 반영한다.</summary>
+        private void ResizeSourceColumns()
+        {
+            if (grid.Columns.Count == 0)
+            {
+                return;
+            }
+            grid.AutoResizeColumns(DataGridViewAutoSizeColumnsMode.DisplayedCells);
+            foreach (DataGridViewColumn column in grid.Columns)
+            {
+                if (column.DataPropertyName == "E 태그" || column.DataPropertyName.EndsWith(" OPC Tag", StringComparison.Ordinal))
+                {
+                    grid.AutoResizeColumn(column.Index, DataGridViewAutoSizeColumnMode.AllCells);
+                }
+                // 열 너비는 사용자가 직접 줄일 수 있고, 긴 내용은 행 높이를 늘려 표시한다.
+                column.Width += 12;
+                column.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            }
+        }
+
+        /// <summary>sender는 원본 표 또는 탭, e는 선택 변경 정보이다. 원본 행 선택 시에만 삭제를 허용한다.</summary>
+        private void UpdateDeleteButton(object sender, EventArgs e)
+        {
+            deleteButton.Enabled = tabs.SelectedTab == sourcePage &&
+                grid.Rows.GetRowCount(DataGridViewElementStates.Selected) > 0;
+        }
+
+        /// <summary>sender는 원본 표, e는 키 입력 정보이다. Delete 키를 버튼과 같은 확인 절차로 처리한다.</summary>
+        private void GridKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyData == Keys.Delete)
+            {
+                e.SuppressKeyPress = true;
+                deleteButton.PerformClick();
+            }
+        }
+
+        /// <summary>sender는 삭제 버튼, e는 클릭 정보이다. 확인 후 선택한 행을 현재 시트에서만 제거한다.</summary>
+        private void DeleteClick(object sender, EventArgs e)
+        {
+            // 정렬된 화면의 행 인덱스와 실제 데이터 순서가 다를 수 있어 연결된 행을 먼저 확보한다.
+            var selected = new List<DataRow>();
+            foreach (DataGridViewRow item in grid.SelectedRows)
+            {
+                var view = item.DataBoundItem as DataRowView;
+                if (view != null)
+                {
+                    selected.Add(view.Row);
+                }
+            }
+            if (selected.Count == 0)
+            {
+                return;
+            }
+
+            string message = string.Format("현재 시트에서 선택한 {0:N0}개 행을 삭제할까요?\r\n원본 파일은 변경되지 않습니다.", selected.Count);
+            if (MessageBox.Show(this, message, "선택 행 삭제", MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+            {
+                return;
+            }
+
+            var table = tables[sheets.SelectedIndex];
+            ClearResult();
+            if (selected.Count == table.Rows.Count)
+            {
+                table.Clear();
+            }
+            else
+            {
+                foreach (DataRow row in selected)
+                {
+                    table.Rows.Remove(row);
+                }
+            }
+            grid.ClearSelection();
+            generateButton.Enabled = table.Rows.Count > 0;
+            status.Text = string.Format("  {0:N0}행 삭제    남은 데이터 {1:N0}행", selected.Count, table.Rows.Count);
         }
 
         /// <summary>기존 미리보기와 저장 대상을 함께 초기화한다.</summary>

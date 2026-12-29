@@ -67,3 +67,7 @@ MainForm은 교체와 추가 버튼을 구분하고 UI 스레드에서 유니코
 ## 드라이버 수집 설정
 
 Validator가 A열을 MapRow.IsPolling에 반영한다. XmlGenerator는 예약 및 중복 제외 후 POLLING 대상 이름을 모아 BlockMap 순서대로 Scan에 한 번씩 등록한다. PIO는 공유 Block 단위로 판단한다. Scan의 Trigger D는 Block 참조에만 적용한다. 기존 화면 집계는 주소표 정의만 세므로 Scan 참조와 LinkTest 항목은 제외한다.
+
+## 원본 표 표시와 삭제
+
+MainForm은 표를 연결할 때 태그와 OPC Tag 열의 전체 값을 측정하고, 나머지 열은 표시 영역을 기준으로 맞춘다. 긴 셀은 줄바꿈과 표시 행 높이 자동 조절을 적용한다. 정렬에 따른 오삭제를 방지하기 위해 선택한 DataRowView의 실제 DataRow를 확보하고 사용자 확인 후 현재 DataTable에서만 제거한다. 삭제 시 기존 XML과 오류·중복 내역을 무효화한다.

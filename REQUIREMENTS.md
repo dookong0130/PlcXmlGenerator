@@ -334,3 +334,7 @@ BlockMap 다음에 DataGathering, Transaction을 순서대로 생성한다. 두 
 - OnDemand는 빈 요소로 유지한다.
 - LinkTest는 항상 MULTIBLOCK(Interval 12000)에 NETWORK_START_BLOCK과 Item NETWORK_START(Value="1")를 생성한다.
 - Transaction은 빈 Receive와 Send를 순서대로 포함한다.
+
+## 18. 원본 데이터 화면
+
+긴 태그명과 OPC Tag를 확인할 수 있도록 열 너비와 행 높이를 조절한다. 현재 시트에서 선택한 한 행 또는 여러 행을 확인 후 삭제할 수 있어야 한다. 원본 파일과 다른 시트는 유지하고 남은 데이터로 XML을 다시 생성한다.
