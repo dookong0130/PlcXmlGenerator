@@ -89,7 +89,8 @@ namespace PlcXmlGenerator
     /// <summary>선택 시트의 검증 결과와 저장 가능한 XML을 보관한다.</summary>
     internal sealed class XmlGenerator
     {
-        private const string RootName = "PlcConfig";
+        private const string RootName = "PLCDriver";
+        private const string DriverVersion = "1.0.0";
         internal const string Code = "000";
         public List<string> Errors { get; } = new List<string>();
         public DataTable Warnings { get; }
@@ -109,7 +110,7 @@ namespace PlcXmlGenerator
 
             var groups = new XElement("ItemGroupCollection");
             var blocks = new XElement("BlockMap");
-            var root = new XElement(RootName, groups, blocks);
+            var root = new XElement(RootName, new XAttribute("version", DriverVersion), groups, blocks);
             List<MapRow> pio = rows.Where(row => row.IsPio).ToList();
             foreach (MapRow row in rows)
             {
