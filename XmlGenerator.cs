@@ -89,6 +89,7 @@ namespace PlcXmlGenerator
     /// <summary>선택 시트의 검증 결과와 저장 가능한 XML을 보관한다.</summary>
     internal sealed class XmlGenerator
     {
+        private static readonly Encoding XmlEncoding = new UTF8Encoding(false);
         private const string RootName = "PLCDriver";
         private const string DriverVersion = "1.0.0";
         internal const string Code = "000";
@@ -161,7 +162,10 @@ namespace PlcXmlGenerator
             root.Add(CreateDataGathering(rows, blocks));
             root.Add(new XElement("Transaction", new XElement("Receive"), new XElement("Send")));
 
+            // StringBuilder용 XmlWriter의 기본 UTF-16 선언 대신 실제 저장 인코딩으로 선언을 만든다.
+            var declaration = new XDeclaration("1.0", XmlEncoding.WebName, null);
             var buffer = new StringBuilder();
+            buffer.AppendLine(declaration.ToString());
             var settings = new XmlWriterSettings { Indent = true, IndentChars = "    ", OmitXmlDeclaration = true };
             using (var writer = XmlWriter.Create(buffer, settings))
             {
@@ -215,7 +219,7 @@ namespace PlcXmlGenerator
             {
                 throw new InvalidOperationException("먼저 오류를 수정하세요.");
             }
-            File.WriteAllText(path, Xml, new UTF8Encoding(false));
+            File.WriteAllText(path, Xml, XmlEncoding);
         }
     }
 }

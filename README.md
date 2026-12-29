@@ -16,7 +16,7 @@ Windows에서 Visual Studio 2022의 .NET 데스크톱 개발 도구와 .NET Fram
 4. **XML 생성**을 누른다. 오류가 있으면 오류 목록에서 행 번호와 태그를 확인한 뒤 원본을 수정하고 다시 연다.
 5. **XML 미리보기**에서 내용과 하단의 생성 수를 확인하고 **XML 저장**으로 UTF-8 파일을 저장한다. 시트를 변경하면 다시 생성해야 한다.
 
-XML 루트는 `<PLCDriver version="1.0.0">`이다. 일반 Bit의 Offset은 0:Index이며 Index는 십진수로 변환한다. 실제 적용 전 [설계 기준](DESIGN.md)을 확인한다.
+첫 줄은 `<?xml version="1.0" encoding="utf-8"?>`이며 다음 줄의 루트는 `<PLCDriver version="1.0.0">`이다. 일반 Bit의 Offset은 0:Index이며 Index는 십진수로 변환한다. 실제 적용 전 [설계 기준](DESIGN.md)을 확인한다.
 
 E열 태그에 `Reserve`(대소문자 무시)가 포함되면 원본 데이터 화면에만 표시한다. 예약 행은 XML과 중복 내역에 포함되지 않는다. 예약 행만 있는 시트는 빈 XML을 저장하지 않도록 안내한다.
 

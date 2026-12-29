@@ -23,7 +23,7 @@
 
 - 최초 구현에서 사용자 답변에 따라 .xls와 .xlsx를 지원한다. 일반 Bit의 Offset은 기존 일반 규칙 0 대신 0:Index를 사용한다. K의 16진수는 십진수로 바꾸며 Points는 일반 규칙대로 Length이다.
 - E, G~K, N은 필수이고 L은 Bit 또는 PIO에서 필수이다. A~D, F, M은 선택이다. 빈 행은 건너뛰며 이름은 대소문자를 구분하지 않는다. PIO 영역 혼합과 중복 그룹은 오류이다.
-- XML 루트는 `<PLCDriver version="1.0.0">`로 확정하고 기존 하위 요소 순서를 유지한다. Alarm과 RMS의 공통 000은 XmlGenerator.Code에 둔다.
+- 미리보기와 저장 파일은 동일한 UTF-8 XML 선언으로 시작한다. XML 루트는 `<PLCDriver version="1.0.0">`로 확정하고 기존 하위 요소 순서를 유지한다. Alarm과 RMS의 공통 000은 XmlGenerator.Code에 둔다.
 - 헤더는 E 태그, F SV_PV, H START(기존 양식은 E 태그와 G START)로 탐색한다. 6자리 고정 형식을 위해 START 및 LIST 순번이 999999를 초과하면 오류를 표시한다.
 - Workbook은 ExcelDataReader로 모든 시트를 DataTable에 읽는다. Validator는 각 행을 MapRow로 변환한다. BlockBuilder, PioBuilder, AlarmBuilder, RmsBuilder가 요소를 구성하고 XmlGenerator가 XML과 건수를 반환한다.
 - MainForm은 파일 처리 중 도구 모음을 잠그고 오류 탭에 실패 내용을 표시한다. 파일 선택을 확정하면 이전 오류를 지우고 첫 시트의 실제 행 수로 하단 상태를 표시한다. 파일 선택을 취소하면 기존 화면을 유지한다. 파일 로그와 별도 사용자 설정은 없다. 전체 통합 문서와 XML을 메모리에 유지하므로 대형 파일은 메모리 사용량이 늘어난다.

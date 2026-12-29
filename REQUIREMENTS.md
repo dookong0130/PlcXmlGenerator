@@ -251,7 +251,7 @@ Area가 A(B) 형식이면 대문자 Area 대신 태그의 첫 밑줄 앞부분�
 - ItemGroupCollection 내부에 모든 ItemGroup을 생성한다.
 - BlockMap 내부에 모든 Block을 생성한다.
 - XML 특수문자를 정상 처리한다.
-- UTF-8 인코딩을 사용한다.
+- UTF-8로 저장하고 첫 줄에 `<?xml version="1.0" encoding="utf-8"?>`를 출력한다.
 - XML 들여쓰기를 적용한다.
 - 문자열 직접 조립을 지양하고 XML 전용 클래스를 사용한다.
 - 최상위 루트는 `<PLCDriver version="1.0.0">`로 생성한다.
