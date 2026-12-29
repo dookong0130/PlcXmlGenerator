@@ -46,7 +46,7 @@ namespace PlcXmlGenerator
         {
             if (string.IsNullOrWhiteSpace(text))
             {
-                throw new InvalidDataException("엑셀에서 헤더를 제외한 A~N열을 복사하세요.");
+                throw new InvalidDataException("엑셀에서 헤더를 제외한 A~M(13열) 또는 A~N(14열)을 복사하세요.");
             }
 
             var table = new DataTable(current == null ? "붙여넣기" : current.TableName);
@@ -91,10 +91,17 @@ namespace PlcXmlGenerator
                     {
                         continue;
                     }
-                    if (fields.Length != Columns.Length - 1)
+                    // 기존 A~M 양식은 태그 뒤에 빈 SV_PV를 넣어 두 양식을 같은 표에 이어 붙인다.
+                    if (fields.Length == Columns.Length - 2)
+                    {
+                        var legacy = new List<string>(fields);
+                        legacy.Insert(5, string.Empty);
+                        fields = legacy.ToArray();
+                    }
+                    else if (fields.Length != Columns.Length - 1)
                     {
                         throw new InvalidDataException(string.Format(
-                            "붙여넣기 {0}행이 {1}열입니다. 헤더를 제외한 A~N 전체 14열을 복사하세요.", record, fields.Length));
+                            "붙여넣기 {0}행이 {1}열입니다. 헤더를 제외한 A~M(13열) 또는 A~N(14열)을 복사하세요.", record, fields.Length));
                     }
                     if (fields[4].Trim() == "태그" && fields[7].Trim().Equals("START", StringComparison.OrdinalIgnoreCase))
                     {

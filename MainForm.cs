@@ -87,7 +87,7 @@ namespace PlcXmlGenerator
                 sheets.Items.Clear();
                 tables = new List<DataTable> { pasted };
                 sheets.Items.Add(pasted.TableName);
-                fileLabel.Text = "엑셀 붙여넣기  |  A~N열";
+                fileLabel.Text = "엑셀 붙여넣기  |  13열·14열 지원";
                 sheets.Enabled = true;
                 sheets.SelectedIndex = 0;
             }

@@ -102,7 +102,7 @@
             this.fileLabel.Size = new System.Drawing.Size(1070, 25);
             this.fileLabel.Anchor = System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
             this.fileLabel.AutoEllipsis = true;
-            this.fileLabel.Text = "파일을 열거나 엑셀에서 헤더를 제외한 A~N열을 복사해 붙여넣으세요. (Ctrl+V)";
+            this.fileLabel.Text = "파일을 열거나 엑셀에서 헤더를 제외한 A~M(13열) 또는 A~N(14열)을 복사해 붙여넣으세요. (Ctrl+V)";
             this.tabs.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tabs.Controls.Add(this.sourcePage);
             this.sourcePage.Text = "원본 데이터";
