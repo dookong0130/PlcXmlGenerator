@@ -155,12 +155,14 @@
             this.duplicateGrid.Name = "duplicateGrid";
             this.duplicateGrid.Dock = System.Windows.Forms.DockStyle.Fill;
             this.duplicateGrid.ReadOnly = true;
+            this.duplicateGrid.VisibleChanged += new System.EventHandler(this.DuplicateGridVisibleChanged);
             this.duplicateGrid.AllowUserToAddRows = false;
             this.duplicateGrid.AllowUserToDeleteRows = false;
             this.duplicateGrid.RowHeadersVisible = false;
             this.duplicateGrid.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.duplicateGrid.BackgroundColor = System.Drawing.Color.White;
-            this.duplicateGrid.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.DisplayedCells;
+            this.duplicateGrid.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.duplicateGrid.AutoSizeRowsMode = System.Windows.Forms.DataGridViewAutoSizeRowsMode.DisplayedCells;
             this.tabs.Controls.Add(this.errorPage);
             this.errorPage.Text = "오류 목록";
             this.errorPage.Controls.Add(this.errors);

@@ -11,6 +11,7 @@ namespace PlcXmlGenerator
     {
         private List<DataTable> tables;
         private XmlGenerator result;
+        private bool resizeDuplicatesPending;
 
         /// <summary>메인 화면을 초기화한다.</summary>
         public MainForm()
@@ -130,30 +131,56 @@ namespace PlcXmlGenerator
             bool hasData = table.Rows.Count > 0;
             generateButton.Enabled = hasData;
             tabs.SelectedTab = sourcePage;
-            ResizeSourceColumns();
+            ResizeColumns(grid);
             grid.ClearSelection();
             status.Text = table.Columns.Count > 0 ? "  데이터 " + table.Rows.Count + "행"
                 : "  E열 태그와 H열 START(기존 양식 G열) 헤더가 없습니다.";
         }
 
-        /// <summary>원본 표의 머리글과 내용을 맞추고 화면 밖의 긴 태그와 OPC Tag도 너비에 반영한다.</summary>
-        private void ResizeSourceColumns()
+        /// <summary>중복 내역 전체와 원본의 긴 이름을 기준으로 열 너비를 한 번 맞춘다.</summary>
+        /// <param name="view">데이터가 연결된 원본 표 또는 중복 내역 표</param>
+        private void ResizeColumns(DataGridView view)
         {
-            if (grid.Columns.Count == 0)
+            if(view.Columns.Count == 0)
             {
+
                 return;
             }
-            grid.AutoResizeColumns(DataGridViewAutoSizeColumnsMode.DisplayedCells);
-            foreach (DataGridViewColumn column in grid.Columns)
+
+            // 원본 표는 데이터가 많을 수 있어 태그 열에만 전체 행 측정을 적용한다.
+            view.AutoResizeColumns(view == duplicateGrid
+                ? DataGridViewAutoSizeColumnsMode.AllCells
+                : DataGridViewAutoSizeColumnsMode.DisplayedCells);
+
+            foreach(DataGridViewColumn column in view.Columns)
             {
-                if (column.DataPropertyName == "E 태그" || column.DataPropertyName.EndsWith(" OPC Tag", StringComparison.Ordinal))
+                if(view == grid && (column.DataPropertyName == "E 태그" ||
+                    column.DataPropertyName.EndsWith(" OPC Tag", StringComparison.Ordinal)))
                 {
-                    grid.AutoResizeColumn(column.Index, DataGridViewAutoSizeColumnMode.AllCells);
+                    view.AutoResizeColumn(column.Index, DataGridViewAutoSizeColumnMode.AllCells);
                 }
+
                 // 열 너비는 사용자가 직접 줄일 수 있고, 긴 내용은 행 높이를 늘려 표시한다.
                 column.Width += 12;
                 column.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
             }
+        }
+
+        /// <summary>sender는 중복 내역 표, e는 표시 상태 변경 정보이다. 새 결과를 처음 표시할 때만 너비를 맞춘다.</summary>
+        private void DuplicateGridVisibleChanged(object sender, EventArgs e)
+        {
+            ResizeDuplicatesIfVisible();
+        }
+
+        /// <summary>숨겨진 탭에서는 셀 크기를 측정할 수 없으므로 표가 보일 때까지 기다린다.</summary>
+        private void ResizeDuplicatesIfVisible()
+        {
+            if(resizeDuplicatesPending && duplicateGrid.Visible && duplicateGrid.Columns.Count > 0)
+            {
+                ResizeColumns(duplicateGrid);
+                resizeDuplicatesPending = false;
+            }
+
         }
 
         /// <summary>sender는 원본 표 또는 탭, e는 선택 변경 정보이다. 원본 행 선택 시에만 삭제를 허용한다.</summary>
@@ -222,6 +249,7 @@ namespace PlcXmlGenerator
             result = null;
             preview.Clear();
             errors.Clear();
+            resizeDuplicatesPending = false;
             duplicateGrid.DataSource = null;
             duplicatePage.Text = "중복 내역";
             saveButton.Enabled = false;
@@ -255,6 +283,8 @@ namespace PlcXmlGenerator
                 if(warningCount > 0)
                 {
                     duplicateGrid.DataSource = result.Warnings;
+                    resizeDuplicatesPending = true;
+                    ResizeDuplicatesIfVisible();
                     duplicatePage.Text = string.Format("중복 내역 ({0:N0})", warningCount);
                 }
 
