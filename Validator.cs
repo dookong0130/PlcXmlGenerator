@@ -22,6 +22,7 @@ namespace PlcXmlGenerator
             var groups = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             // SV_PV는 표시 전용이며 영역부터 마지막 Type까지의 위치만 바뀐다.
             int shift = table.Columns.Contains("F SV_PV") ? 1 : 0;
+            duplicates.PrepareAddresses(table, shift);
             string pioDevice = null;
             foreach (DataRow data in table.Rows)
             {
@@ -77,7 +78,7 @@ namespace PlcXmlGenerator
                 }
 
                 // 입력 오류가 있는 행은 다른 행의 주소나 태그를 점유하지 않는다.
-                if (errors.Count != errorCount || !duplicates.Accept(row))
+                if(errors.Count != errorCount || !duplicates.Accept(row, errors))
                 {
                     continue;
                 }

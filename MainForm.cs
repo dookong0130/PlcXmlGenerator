@@ -227,27 +227,46 @@ namespace PlcXmlGenerator
             saveButton.Enabled = false;
         }
 
+        /// <summary>sender는 재할당 옵션, e는 변경 정보이다. 이전 설정으로 생성한 결과의 저장을 막는다.</summary>
+        private void ReassignChanged(object sender, EventArgs e)
+        {
+            if(result != null)
+            {
+                ClearResult();
+                tabs.SelectedTab = sourcePage;
+            }
+
+            status.Text = reassignCheck.Checked
+                ? "  일반 Word·Bit 주소를 재할당합니다. 실제 사용 전 변경 주소를 확인하세요."
+                : "  중복 주소 자동 재할당 해제";
+        }
+
         /// <summary>sender는 생성 버튼, e는 클릭 정보이다. 선택 시트의 검증 결과 또는 XML을 표시한다.</summary>
         private async void GenerateClick(object sender, EventArgs e)
         {
             ClearResult();
             var table = tables[sheets.SelectedIndex];
+            bool reassign = reassignCheck.Checked;
             await RunAsync("검증 및 XML 생성 중", async () =>
             {
-                result = await Task.Run(() => new XmlGenerator(table));
-                int excluded = result.Warnings.Rows.Count;
-                if (excluded > 0)
+                result = await Task.Run(() => new XmlGenerator(table, reassign));
+                int warningCount = result.Warnings.Rows.Count;
+
+                if(warningCount > 0)
                 {
                     duplicateGrid.DataSource = result.Warnings;
-                    duplicatePage.Text = string.Format("중복 내역 ({0:N0})", excluded);
+                    duplicatePage.Text = string.Format("중복 내역 ({0:N0})", warningCount);
                 }
-                if (result.Errors.Count > 0)
+
+                if(result.Errors.Count > 0)
                 {
                     errors.Lines = result.Errors.ToArray();
                     tabs.SelectedTab = errorPage;
-                    status.Text = string.Format("  오류 {0}건    중복 제외 경고 {1}건", result.Errors.Count, excluded);
+                    status.Text = string.Format("  오류 {0}건    중복 내역 {1}건", result.Errors.Count, warningCount);
+
                     return;
                 }
+
                 preview.Text = result.Xml;
                 tabs.SelectedTab = previewPage;
                 saveButton.Enabled = true;

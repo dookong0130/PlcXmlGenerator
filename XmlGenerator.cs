@@ -99,9 +99,11 @@ namespace PlcXmlGenerator
         public string Summary { get; private set; }
 
         /// <summary>table을 검증한 뒤 선언과 참조가 일치하는 경우에만 XML을 완성한다.</summary>
-        public XmlGenerator(DataTable table)
+        /// <param name="table">검증할 원본 시트</param>
+        /// <param name="reassign">중복 일반 주소의 자동 재할당 여부</param>
+        public XmlGenerator(DataTable table, bool reassign = false)
         {
-            var duplicates = new DuplicateFilter();
+            var duplicates = new DuplicateFilter(reassign);
             Warnings = duplicates.Warnings;
             List<MapRow> rows = Validator.Validate(table, Errors, duplicates);
             if (Errors.Count > 0)
@@ -157,7 +159,8 @@ namespace PlcXmlGenerator
             }
             Summary = string.Format("Block {0:N0}    ItemGroup {1:N0}    Item {2:N0}",
                 blocks.Elements().Count(), groups.Elements().Count(), root.Descendants("Item").Count());
-            Summary += string.Format("    중복 제외 경고 {0:N0}건", Warnings.Rows.Count);
+            Summary += string.Format("    중복 제외 {0:N0}건    재할당 {1:N0}건",
+                Warnings.Rows.Count - duplicates.ReassignedCount, duplicates.ReassignedCount);
             // Scan 참조와 LinkTest의 고정 Item은 주소표의 생성 건수에 포함하지 않는다.
             root.Add(CreateDataGathering(rows, blocks));
             root.Add(new XElement("Transaction", new XElement("Receive"), new XElement("Send")));

@@ -9,6 +9,7 @@
         private System.Windows.Forms.ComboBox sheets;
         private System.Windows.Forms.Button generateButton;
         private System.Windows.Forms.Button saveButton;
+        private System.Windows.Forms.CheckBox reassignCheck;
         private System.Windows.Forms.Button deleteButton;
         private System.Windows.Forms.Label fileLabel;
         private System.Windows.Forms.TabControl tabs;
@@ -32,6 +33,7 @@
             this.sheets = new System.Windows.Forms.ComboBox();
             this.generateButton = new System.Windows.Forms.Button();
             this.saveButton = new System.Windows.Forms.Button();
+            this.reassignCheck = new System.Windows.Forms.CheckBox();
             this.deleteButton = new System.Windows.Forms.Button();
             this.fileLabel = new System.Windows.Forms.Label();
             this.tabs = new System.Windows.Forms.TabControl();
@@ -99,6 +101,13 @@
             this.generateButton.Enabled = false;
             this.saveButton.Enabled = false;
             this.sheets.Enabled = false;
+            this.bar.Controls.Add(this.reassignCheck);
+            this.reassignCheck.Name = "reassignCheck";
+            this.reassignCheck.Text = "중복 주소 자동 재할당";
+            this.reassignCheck.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            this.reassignCheck.Location = new System.Drawing.Point(747, 50);
+            this.reassignCheck.Size = new System.Drawing.Size(197, 30);
+            this.reassignCheck.CheckedChanged += new System.EventHandler(this.ReassignChanged);
             this.bar.Controls.Add(this.deleteButton);
             this.deleteButton.Name = "deleteButton";
             this.deleteButton.Text = "선택 행 삭제";
@@ -109,7 +118,7 @@
             this.deleteButton.Click += new System.EventHandler(this.DeleteClick);
             this.bar.Controls.Add(this.fileLabel);
             this.fileLabel.Location = new System.Drawing.Point(16, 53);
-            this.fileLabel.Size = new System.Drawing.Size(920, 25);
+            this.fileLabel.Size = new System.Drawing.Size(720, 25);
             this.fileLabel.Anchor = System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
             this.fileLabel.AutoEllipsis = true;
             this.fileLabel.Text = "파일을 열거나 엑셀에서 헤더를 제외한 A~M(13열) 또는 A~N(14열)을 복사해 붙여넣으세요. (Ctrl+V)";
