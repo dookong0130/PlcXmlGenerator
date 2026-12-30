@@ -137,8 +137,8 @@ namespace PlcXmlGenerator
                 : "  E열 태그와 H열 START(기존 양식 G열) 헤더가 없습니다.";
         }
 
-        /// <summary>중복 내역 전체와 원본의 긴 이름을 기준으로 열 너비를 한 번 맞춘다.</summary>
-        /// <param name="view">데이터가 연결된 원본 표 또는 중복 내역 표</param>
+        /// <summary>중복·제외 내역 전체와 원본의 긴 이름을 기준으로 열 너비를 한 번 맞춘다.</summary>
+        /// <param name="view">데이터가 연결된 원본 표 또는 중복·제외 내역 표</param>
         private void ResizeColumns(DataGridView view)
         {
             if(view.Columns.Count == 0)
@@ -166,7 +166,7 @@ namespace PlcXmlGenerator
             }
         }
 
-        /// <summary>sender는 중복 내역 표, e는 표시 상태 변경 정보이다. 새 결과를 처음 표시할 때만 너비를 맞춘다.</summary>
+        /// <summary>sender는 중복·제외 내역 표, e는 표시 상태 변경 정보이다. 새 결과를 처음 표시할 때만 너비를 맞춘다.</summary>
         private void DuplicateGridVisibleChanged(object sender, EventArgs e)
         {
             ResizeDuplicatesIfVisible();
@@ -251,7 +251,7 @@ namespace PlcXmlGenerator
             errors.Clear();
             resizeDuplicatesPending = false;
             duplicateGrid.DataSource = null;
-            duplicatePage.Text = "중복 내역";
+            duplicatePage.Text = "중복·제외 내역";
             saveButton.Enabled = false;
         }
 
@@ -285,14 +285,14 @@ namespace PlcXmlGenerator
                     duplicateGrid.DataSource = result.Warnings;
                     resizeDuplicatesPending = true;
                     ResizeDuplicatesIfVisible();
-                    duplicatePage.Text = string.Format("중복 내역 ({0:N0})", warningCount);
+                    duplicatePage.Text = string.Format("중복·제외 내역 ({0:N0})", warningCount);
                 }
 
                 if(result.Errors.Count > 0)
                 {
                     errors.Lines = result.Errors.ToArray();
                     tabs.SelectedTab = errorPage;
-                    status.Text = string.Format("  오류 {0}건    중복 내역 {1}건", result.Errors.Count, warningCount);
+                    status.Text = string.Format("  오류 {0}건    중복·제외 내역 {1}건", result.Errors.Count, warningCount);
 
                     return;
                 }

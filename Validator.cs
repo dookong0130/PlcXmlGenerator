@@ -108,7 +108,7 @@ namespace PlcXmlGenerator
             }
             else if (rows.Count == 0 && errors.Count == 0)
             {
-                errors.Add("Reserve 태그를 제외하면 XML로 생성할 데이터가 없습니다.");
+                errors.Add("제외 처리 후 XML로 생성할 데이터가 없습니다.");
             }
             return rows;
         }

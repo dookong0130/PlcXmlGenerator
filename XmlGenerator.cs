@@ -159,8 +159,9 @@ namespace PlcXmlGenerator
             }
             Summary = string.Format("Block {0:N0}    ItemGroup {1:N0}    Item {2:N0}",
                 blocks.Elements().Count(), groups.Elements().Count(), root.Descendants("Item").Count());
-            Summary += string.Format("    중복 제외 {0:N0}건    재할당 {1:N0}건",
-                Warnings.Rows.Count - duplicates.ReassignedCount, duplicates.ReassignedCount);
+            Summary += string.Format("    중복 제외 {0:N0}건    재할당 {1:N0}건    DEC 제외 {2:N0}건",
+                Warnings.Rows.Count - duplicates.ReassignedCount - duplicates.DecExcludedCount,
+                duplicates.ReassignedCount, duplicates.DecExcludedCount);
             // Scan 참조와 LinkTest의 고정 Item은 주소표의 생성 건수에 포함하지 않는다.
             root.Add(CreateDataGathering(rows, blocks));
             root.Add(new XElement("Transaction", new XElement("Receive"), new XElement("Send")));

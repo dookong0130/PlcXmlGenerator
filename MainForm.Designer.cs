@@ -150,7 +150,7 @@
             this.preview.BackColor = System.Drawing.Color.White;
             this.tabs.Controls.Add(this.duplicatePage);
             this.duplicatePage.Name = "duplicatePage";
-            this.duplicatePage.Text = "중복 내역";
+            this.duplicatePage.Text = "중복·제외 내역";
             this.duplicatePage.Controls.Add(this.duplicateGrid);
             this.duplicateGrid.Name = "duplicateGrid";
             this.duplicateGrid.Dock = System.Windows.Forms.DockStyle.Fill;

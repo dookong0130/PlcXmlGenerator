@@ -17,6 +17,7 @@ namespace PlcXmlGenerator
             new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         private readonly bool reassign;
 
+        public int DecExcludedCount { get; private set; }
         public int ReassignedCount { get; private set; }
         public DataTable Warnings { get; } = new DataTable();
 
@@ -25,7 +26,7 @@ namespace PlcXmlGenerator
         public DuplicateFilter(bool reassign)
         {
             this.reassign = reassign;
-            Warnings.Columns.Add("중복 사유");
+            Warnings.Columns.Add("처리 사유");
             Warnings.Columns.Add("대상 행", typeof(int));
             Warnings.Columns.Add("대상 태그");
             Warnings.Columns.Add("기존 주소");
@@ -82,11 +83,21 @@ namespace PlcXmlGenerator
             return UsesBit(row) ? address + ":" + row.Index.ToString("X") : address;
         }
 
-        /// <summary>원본 순서로 중복을 검사하고 XML에 포함할 행인지 반환한다.</summary>
+        /// <summary>원본 순서로 DEC 길이와 중복을 검사하고 XML에 포함할 행인지 반환한다.</summary>
         /// <param name="row">원본과 별개로 생성한 변환용 행</param>
         /// <param name="errors">재할당 범위 초과를 기록할 오류 목록</param>
         public bool Accept(MapRow row, List<string> errors)
         {
+            // LIST와 PIO의 개별 Item은 1 또는 1:1이다. 일반 DEC만 주소 등록과 재할당 전에 제외한다.
+            if(row.Group == null && row.Representation == "I" && row.Length >= 3)
+            {
+                DecExcludedCount++;
+                Warnings.Rows.Add("DEC Points=" + row.Length + " (최대 2)", row.Line, row.Tag, Address(row),
+                    DBNull.Value, "-", "-", "제외", "-");
+
+                return false;
+            }
+
             MapRow first;
             string reason = "태그 중복";
             List<MapRow> accepted;
